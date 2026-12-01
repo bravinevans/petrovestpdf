@@ -1,4 +1,6 @@
 window.PdfEngine = {
+  _activeBlobUrl: null,
+
   initPdfJs() {
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -39,16 +41,106 @@ window.PdfEngine = {
     };
   },
 
-  downloadBytes(bytes, filename, mime = "application/pdf") {
-    const blob = new Blob([bytes], { type: mime });
-    const url = URL.createObjectURL(blob);
+  formatBytes(bytes) {
+    if (!bytes) return "0 B";
+    const units = ["B", "KB", "MB", "GB"];
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+  },
+
+  triggerBrowserSave(url, filename) {
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  },
+
+  downloadBytes(bytes, filename, mime = "application/pdf") {
+    if (this._activeBlobUrl) {
+      URL.revokeObjectURL(this._activeBlobUrl);
+      this._activeBlobUrl = null;
+    }
+
+    const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime });
+    const url = URL.createObjectURL(blob);
+    this._activeBlobUrl = url;
+    const sizeLabel = this.formatBytes(blob.size);
+
+    // Hide active upload/workspace stages and mount the dedicated Download Stage
+    const uploadStage = document.getElementById("uploadStage");
+    const workspaceStage = document.getElementById("workspaceStage");
+    if (uploadStage) uploadStage.classList.add("hidden");
+    if (workspaceStage) workspaceStage.classList.add("hidden");
+
+    let completeStage = document.getElementById("completeStage");
+    if (!completeStage) {
+      completeStage = document.createElement("section");
+      completeStage.id = "completeStage";
+      completeStage.className = "flex flex-grow flex-col items-center justify-center px-4 py-14 text-center";
+      const footerEl = document.getElementById("app-footer");
+      if (footerEl && footerEl.parentNode) {
+        footerEl.parentNode.insertBefore(completeStage, footerEl);
+      } else {
+        document.body.appendChild(completeStage);
+      }
+    }
+
+    completeStage.classList.remove("hidden");
+    completeStage.innerHTML = `
+      <div class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <i class="bi bi-check-circle-fill text-4xl"></i>
+        </div>
+
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          Your file is ready!
+        </h1>
+        <p class="mt-1.5 text-sm text-slate-500">
+          Processing completed cleanly. Click the button below to save your file.
+        </p>
+
+        <div class="mt-5 inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
+          <i class="bi bi-file-earmark-check-fill text-emerald-600"></i>
+          <span class="truncate">${filename.replace(/</g, "&lt;")}</span>
+          <span class="rounded bg-white px-2 py-0.5 text-[11px] font-bold text-slate-500 border border-slate-200">${sizeLabel}</span>
+        </div>
+
+        <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button type="button" id="finalDownloadBtn" class="btn-primary-red w-full justify-center px-8 py-4 text-base sm:w-auto">
+            <i class="bi bi-download text-xl"></i>
+            <span>Download File</span>
+          </button>
+
+          <button type="button" id="startOverBtn" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-4 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 sm:w-auto">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Process Another</span>
+          </button>
+        </div>
+
+        <div class="mt-8 border-t border-slate-100 pt-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Continue working with other tools</p>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+            <a href="/tools/compress-pdf.html" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">Compress PDF</a>
+            <a href="/tools/protect-pdf.html" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">Protect PDF</a>
+            <a href="/tools/merge-pdf.html" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">Merge PDF</a>
+            <a href="/tools/edit-pdf.html" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">Edit PDF</a>
+            <a href="/index.html#tools" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">All Tools</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("finalDownloadBtn").addEventListener("click", () => {
+      this.triggerBrowserSave(url, filename);
+    });
+
+    document.getElementById("startOverBtn").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
   async convertViaWorker(endpoint, file, onStatus) {

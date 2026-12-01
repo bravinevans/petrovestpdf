@@ -13,7 +13,7 @@ window.SITE_CONFIG = {
   },
 
   CATEGORIES: [
-    { id: "all", label: "All Tools (19)" },
+    { id: "all", label: "All Tools (20)" },
     { id: "edit", label: "Edit & Sign" },
     { id: "organize", label: "Organize PDF" },
     { id: "optimize", label: "Optimize" },
@@ -31,6 +31,17 @@ window.SITE_CONFIG = {
       color: "bg-red-50 text-[#e5322d] border-red-200",
       description: "Add text, whiteout existing content, draw signatures, insert images, and highlight directly on your PDF pages.",
       url: "/tools/edit-pdf.html",
+      accept: ".pdf"
+    },
+    {
+      key: "pdf-form-maker",
+      title: "PDF Form Maker",
+      category: "edit",
+      badge: "Interactive",
+      icon: "bi-ui-checks-grid",
+      color: "bg-blue-50 text-blue-600 border-blue-200",
+      description: "Create fillable interactive AcroForm PDFs with text inputs, multi-line boxes, checkboxes, and dropdowns.",
+      url: "/tools/pdf-form-maker.html",
       accept: ".pdf"
     },
     {
@@ -293,7 +304,7 @@ window.SITE_CONFIG = {
 
     const headerEl = document.getElementById("app-header");
     if (headerEl) {
-      const quickLinks = ["edit-pdf", "merge-pdf", "split-pdf", "pptx-to-pdf", "word-to-pdf"]
+      const quickLinks = ["edit-pdf", "pdf-form-maker", "merge-pdf", "split-pdf", "word-to-pdf"]
         .map((k) => TOOLS.find((t) => t.key === k))
         .filter(Boolean);
 
@@ -345,8 +356,8 @@ window.SITE_CONFIG = {
             <div class="flex items-center gap-4 font-semibold">
               <a href="/index.html" class="hover:text-[#e5322d]">Home</a>
               <a href="/tools/edit-pdf.html" class="hover:text-[#e5322d]">Edit PDF</a>
+              <a href="/tools/pdf-form-maker.html" class="hover:text-[#e5322d]">Form Maker</a>
               <a href="/tools/protect-pdf.html" class="hover:text-[#e5322d]">Protect PDF</a>
-              <a href="/tools/unlock-pdf.html" class="hover:text-[#e5322d]">Unlock PDF</a>
             </div>
           </div>
         </footer>

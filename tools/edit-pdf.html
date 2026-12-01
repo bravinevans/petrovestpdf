@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Edit PDF Online Free — Visual PDF Editor | Petrovest PDF</title>
-  <meta name="description" content="Edit PDF files visually in your browser. Add text, borderless whiteout, redaction, shapes, arrows, stamps, freehand drawings, and signatures.">
+  <title>Edit PDF Online Free — Edit Existing Text &amp; Visual PDF Editor | Petrovest PDF</title>
+  <meta name="description" content="Edit existing PDF text directly in your browser. Click any text line to delete or retype it, add borderless whiteout, shapes, stamps, and signatures.">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="/assets/css/app.css" rel="stylesheet">
@@ -65,10 +65,22 @@
       height: 100%;
       outline: none;
       cursor: text;
-      line-height: 1.25;
+      line-height: 1.2;
       white-space: pre-wrap;
       word-break: break-word;
-      padding: 2px 4px;
+      padding: 1px 3px;
+    }
+    .detected-text-box {
+      position: absolute;
+      border: 1px dashed rgba(37, 99, 235, 0.45);
+      background: rgba(59, 130, 246, 0.06);
+      cursor: text;
+      border-radius: 2px;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+    .detected-text-box:hover {
+      border-color: #2563eb;
+      background: rgba(59, 130, 246, 0.16);
     }
     .stamp-badge {
       width: 100%;
@@ -93,7 +105,7 @@
     <div class="mx-auto max-w-3xl text-center">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Visual Online PDF Editor</h1>
       <p class="mt-2 text-base text-slate-600">
-        Fast, zero-latency browser editing: add rich text, borderless whiteout, blackout redaction, shapes, arrows, stamps, and signatures.
+        Click any existing PDF text line to delete or retype it directly, or add new text, borderless whiteout, shapes, stamps, and signatures.
       </p>
     </div>
 
@@ -111,11 +123,14 @@
   <section id="editorStage" class="hidden flex-grow flex-col">
     <!-- Top Floating Action Toolbar -->
     <div class="editor-toolbar flex-wrap">
-      <button type="button" class="tool-btn active" data-mode="select" title="Select, Move & Resize">
+      <button type="button" class="tool-btn active" data-mode="edit-text" title="Click existing PDF text to edit or delete it directly">
+        <i class="bi bi-cursor-text text-blue-600"></i> Edit Text
+      </button>
+      <button type="button" class="tool-btn" data-mode="select" title="Select, Move & Resize Elements">
         <i class="bi bi-cursor-fill"></i> Select
       </button>
-      <button type="button" class="tool-btn" data-mode="text" title="Click on page to add text">
-        <i class="bi bi-fonts"></i> Text
+      <button type="button" class="tool-btn" data-mode="text" title="Click anywhere to insert new text">
+        <i class="bi bi-fonts"></i> Add Text
       </button>
       <button type="button" class="tool-btn" data-mode="whiteout" title="Borderless pure-white cover box">
         <i class="bi bi-eraser-fill"></i> Whiteout
@@ -155,8 +170,9 @@
       <button type="button" id="italicToggleBtn" class="tool-btn px-2 italic" title="Italic">I</button>
 
       <select id="textSizeSelect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold" title="Font Size">
-        <option value="11">11px</option>
-        <option value="13">13px</option>
+        <option value="10">10px</option>
+        <option value="12">12px</option>
+        <option value="14">14px</option>
         <option value="16" selected>16px</option>
         <option value="20">20px</option>
         <option value="26">26px</option>
@@ -173,7 +189,7 @@
 
       <span class="mx-0.5 h-5 w-px bg-slate-200"></span>
 
-      <button type="button" id="undoBtn" class="tool-btn" title="Undo last item"><i class="bi bi-arrow-counterclockwise"></i></button>
+      <button type="button" id="undoBtn" class="tool-btn" title="Undo last change"><i class="bi bi-arrow-counterclockwise"></i></button>
       <button type="button" id="zoomOutBtn" class="tool-btn" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
       <span id="zoomLabel" class="text-xs font-bold text-slate-600">120%</span>
       <button type="button" id="zoomInBtn" class="tool-btn" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
@@ -190,8 +206,8 @@
         </div>
 
         <div class="mt-3 rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">
-          <strong id="modeTipTitle">Select Mode:</strong>
-          <span id="modeTipBody">Drag any element to move it, or drag its bottom-right dot to resize. Whiteout exports completely borderless.</span>
+          <strong id="modeTipTitle">Edit Existing Text Mode:</strong>
+          <span id="modeTipBody">Click any highlighted text line on the page to delete it or type replacement text directly in place.</span>
         </div>
 
         <!-- Selected Element Inspector -->
@@ -288,11 +304,12 @@
     let pdfDoc = null;
     let fileName = "edited.pdf";
     let renderScale = 1.2;
-    let activeMode = "select";
+    let activeMode = "edit-text";
     let activePageNum = 1;
     let isBold = false;
     let isItalic = false;
     let items = [];
+    let detectedTextCache = {}; // pageNum -> [{ id, xRatio, yRatio, wRatio, hRatio, text, fontSize, fontFamily, edited }]
     let selectedId = null;
     let pageMetas = [];
     let pageObserver = null;
@@ -317,6 +334,7 @@
 
     document.getElementById("loadAnotherBtn").addEventListener("click", () => {
       items = [];
+      detectedTextCache = {};
       selectedId = null;
       editorStage.classList.add("hidden");
       uploadStage.classList.remove("hidden");
@@ -354,8 +372,9 @@
 
     // Mode Switching
     const modeTips = {
+      "edit-text": ["Edit Existing Text Mode:", "Click any highlighted text block on an unscanned PDF to delete or retype it directly."],
       select: ["Select Mode:", "Drag any element to move it, or pull the bottom-right corner handle to resize."],
-      text: ["Text Mode:", "Click anywhere on a page to place editable text."],
+      text: ["Add Text Mode:", "Click anywhere on a page to place a new text box."],
       whiteout: ["Whiteout Mode:", "Click to place a 100% borderless pure-white cover box."],
       redact: ["Redact Mode:", "Click to place a solid black redaction bar over sensitive info."],
       highlight: ["Highlight Mode:", "Click to place a translucent highlight bar."],
@@ -374,6 +393,10 @@
       const [title, body] = modeTips[mode] || modeTips.select;
       document.getElementById("modeTipTitle").textContent = title;
       document.getElementById("modeTipBody").textContent = body;
+
+      pageMetas.forEach((m) => {
+        if (m.rendered) refreshPageOverlays(m.pageNum);
+      });
     }
 
     document.querySelectorAll(".tool-btn[data-mode]").forEach((btn) => {
@@ -384,6 +407,10 @@
     document.getElementById("undoBtn").addEventListener("click", () => {
       const last = items.pop();
       if (!last) return;
+      if (last.sourceRunId && detectedTextCache[last.pageNum]) {
+        const run = detectedTextCache[last.pageNum].find((r) => r.id === last.sourceRunId);
+        if (run) run.edited = false;
+      }
       if (selectedId === last.id) selectedId = null;
       refreshPageOverlays(last.pageNum);
       syncInspector();
@@ -408,6 +435,7 @@
       sourceBytes = await file.arrayBuffer();
       pdfDoc = await PdfEngine.loadPdfDocument(sourceBytes);
       document.getElementById("pageCountLabel").textContent = pdfDoc.numPages;
+      detectedTextCache = {};
 
       uploadStage.classList.add("hidden");
       editorStage.classList.remove("hidden");
@@ -416,13 +444,81 @@
       await renderAllPages();
     }
 
+    // Extract native PDF text lines with exact normalized coordinates via pdf.js
+    async function extractEditableTextRuns(pageNum, pdfPage, vp1) {
+      if (detectedTextCache[pageNum]) return detectedTextCache[pageNum];
+      const textContent = await pdfPage.getTextContent();
+      const styles = textContent.styles || {};
+      const rawItems = textContent.items || [];
+
+      const lines = [];
+      rawItems.forEach((it) => {
+        if (!it.str || !it.str.trim()) return;
+        const tx = it.transform; // [scaleX, skewY, skewX, scaleY, x, y]
+        const fontHeight = Math.hypot(tx[2], tx[3]) || Math.abs(tx[3]) || 12;
+        const x = tx[4];
+        const yBottom = tx[5];
+        const yTop = vp1.height - yBottom - fontHeight * 0.88;
+        const w = Math.max(it.width || 10, fontHeight * 0.5);
+        const h = fontHeight * 1.25;
+
+        const styleObj = styles[it.fontName] || {};
+        const ff = (styleObj.fontFamily || "").toLowerCase();
+        const family = ff.includes("times") || ff.includes("serif")
+          ? "TimesRoman"
+          : ff.includes("courier") || ff.includes("mono")
+          ? "Courier"
+          : "Helvetica";
+
+        // Merge horizontally adjacent text spans on the same baseline into a single editable line
+        const prev = lines[lines.length - 1];
+        if (
+          prev &&
+          Math.abs(prev.yTop - yTop) < fontHeight * 0.45 &&
+          x - (prev.x + prev.w) < fontHeight * 1.4 &&
+          x >= prev.x - 4
+        ) {
+          const gap = x - (prev.x + prev.w);
+          prev.text += (gap > fontHeight * 0.22 && !prev.text.endsWith(" ") ? " " : "") + it.str;
+          prev.w = Math.max(prev.w, x + w - prev.x);
+          prev.h = Math.max(prev.h, h);
+        } else {
+          lines.push({
+            id: `run-${pageNum}-${lines.length}`,
+            x,
+            yTop,
+            w,
+            h,
+            text: it.str,
+            fontSize: Math.max(9, Math.round(fontHeight * 1.15)),
+            fontFamily: family,
+            edited: false
+          });
+        }
+      });
+
+      const normalized = lines.map((ln) => ({
+        id: ln.id,
+        xRatio: Math.max(0, (ln.x - 2) / vp1.width),
+        yRatio: Math.max(0, (ln.yTop - 1) / vp1.height),
+        wRatio: Math.min(1, (ln.w + 8) / vp1.width),
+        hRatio: Math.min(1, (ln.h + 3) / vp1.height),
+        text: ln.text,
+        fontSize: ln.fontSize,
+        fontFamily: ln.fontFamily,
+        edited: false
+      }));
+
+      detectedTextCache[pageNum] = normalized;
+      return normalized;
+    }
+
     async function renderAllPages() {
       if (pageObserver) pageObserver.disconnect();
       pagesContainer.innerHTML = "";
       pageJumpList.innerHTML = "";
       pageMetas = [];
 
-      // Pre-compute page dimensions instantly without blocking on canvas rendering
       for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum += 1) {
         const page = await pdfDoc.getPage(pageNum);
         const vp = page.getViewport({ scale: renderScale });
@@ -465,10 +561,8 @@
         pageJumpList.appendChild(jumpBtn);
 
         wirePageInteractions(pageNum, overlay, meta);
-        renderOverlaysForPage(pageNum, overlay, meta);
       }
 
-      // Lazy-render visible pages smoothly via IntersectionObserver
       pageObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach(async (entry) => {
@@ -480,7 +574,11 @@
             if (meta && !meta.rendered) {
               meta.rendered = true;
               const canvas = entry.target.querySelector("canvas");
+              const pdfPage = await pdfDoc.getPage(pageNum);
+              const vp1 = pdfPage.getViewport({ scale: 1 });
               await PdfEngine.renderPageToCanvas(pdfDoc, pageNum, canvas, renderScale);
+              await extractEditableTextRuns(pageNum, pdfPage, vp1);
+              refreshPageOverlays(pageNum);
             }
           });
         },
@@ -604,13 +702,27 @@
       });
     }
 
-    function addItem(payload) {
+    function addItem(payload, autoFocusText = false) {
       const id = "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
       items.push({ id, ...payload });
       selectedId = id;
       refreshPageOverlays(payload.pageNum);
       updateSelectionClasses();
       syncInspector();
+
+      if (autoFocusText) {
+        const el = document.querySelector(`[data-item-id="${id}"] .doc-item-text`);
+        if (el) {
+          el.focus();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.collapse(false);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+      return id;
     }
 
     function refreshPageOverlays(pageNum) {
@@ -621,7 +733,6 @@
       }
     }
 
-    // Fast O(N) CSS class toggle instead of rebuilding every page DOM node
     function updateSelectionClasses() {
       document.querySelectorAll(".doc-item").forEach((el) => {
         el.classList.toggle("selected", el.dataset.itemId === selectedId);
@@ -665,6 +776,48 @@
 
     function renderOverlaysForPage(pageNum, overlay, meta) {
       overlay.innerHTML = "";
+
+      // Render clickable existing text hitboxes when in "edit-text" mode
+      if (activeMode === "edit-text" && detectedTextCache[pageNum]) {
+        detectedTextCache[pageNum].forEach((run) => {
+          if (run.edited) return;
+          const hit = document.createElement("div");
+          hit.className = "detected-text-box";
+          hit.title = "Click to edit or delete this PDF text";
+          hit.style.left = `${run.xRatio * meta.width}px`;
+          hit.style.top = `${run.yRatio * meta.height}px`;
+          hit.style.width = `${run.wRatio * meta.width}px`;
+          hit.style.height = `${run.hRatio * meta.height}px`;
+
+          hit.addEventListener("click", (e) => {
+            e.stopPropagation();
+            run.edited = true;
+            addItem(
+              {
+                pageNum,
+                type: "replace-text",
+                sourceRunId: run.id,
+                xRatio: run.xRatio,
+                yRatio: run.yRatio,
+                wRatio: Math.max(run.wRatio, 0.25),
+                hRatio: run.hRatio,
+                coverWRatio: run.wRatio,
+                coverHRatio: run.hRatio,
+                text: run.text,
+                fontSize: run.fontSize,
+                fontFamily: run.fontFamily,
+                bold: false,
+                italic: false,
+                color: "#0f172a"
+              },
+              true
+            );
+          });
+
+          overlay.appendChild(hit);
+        });
+      }
+
       items
         .filter((it) => it.pageNum === pageNum)
         .forEach((item) => {
@@ -677,7 +830,6 @@
           el.style.height = `${item.hRatio * meta.height}px`;
 
           if (item.type === "whiteout") {
-            // Pure borderless white — no outline
             el.style.background = "#ffffff";
           } else if (item.type === "redact") {
             el.style.background = "#000000";
@@ -700,7 +852,11 @@
             img.style.objectFit = "contain";
             img.draggable = false;
             el.appendChild(img);
-          } else if (item.type === "text") {
+          } else if (item.type === "text" || item.type === "replace-text") {
+            if (item.type === "replace-text") {
+              // Borderless white backing masks the underlying original PDF glyphs live
+              el.style.background = "#ffffff";
+            }
             const editable = document.createElement("div");
             editable.className = "doc-item-text";
             editable.contentEditable = "true";
@@ -728,6 +884,10 @@
           delBtn.innerHTML = "&times;";
           delBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
+            if (item.sourceRunId && detectedTextCache[pageNum]) {
+              const run = detectedTextCache[pageNum].find((r) => r.id === item.sourceRunId);
+              if (run) run.edited = false;
+            }
             items = items.filter((x) => x.id !== item.id);
             if (selectedId === item.id) selectedId = null;
             refreshPageOverlays(pageNum);
@@ -847,8 +1007,11 @@
     document.getElementById("duplicateSelectedBtn").addEventListener("click", () => {
       const item = items.find((x) => x.id === selectedId);
       if (!item) return;
+      const copy = JSON.parse(JSON.stringify(item));
+      delete copy.sourceRunId;
+      if (copy.type === "replace-text") copy.type = "text";
       addItem({
-        ...JSON.parse(JSON.stringify(item)),
+        ...copy,
         xRatio: Math.min(0.85, item.xRatio + 0.03),
         yRatio: Math.min(0.85, item.yRatio + 0.03)
       });
@@ -857,6 +1020,10 @@
     document.getElementById("deleteSelectedBtn").addEventListener("click", () => {
       const item = items.find((x) => x.id === selectedId);
       if (!item) return;
+      if (item.sourceRunId && detectedTextCache[item.pageNum]) {
+        const run = detectedTextCache[item.pageNum].find((r) => r.id === item.sourceRunId);
+        if (run) run.edited = false;
+      }
       items = items.filter((x) => x.id !== selectedId);
       selectedId = null;
       refreshPageOverlays(item.pageNum);
@@ -944,7 +1111,6 @@
       signModal.classList.add("hidden");
     });
 
-    // Embed standard fonts helper
     async function resolveFont(outDoc, family, bold, italic) {
       const { StandardFonts } = window.PDFLib;
       if (family === "TimesRoman") {
@@ -1051,6 +1217,32 @@
               font: boldStampFont,
               color: col
             });
+          } else if (item.type === "replace-text") {
+            // 1. Cover original native PDF glyphs with an exact borderless white mask
+            const coverW = (item.coverWRatio || item.wRatio) * width;
+            const coverH = (item.coverHRatio || item.hRatio) * height;
+            page.drawRectangle({
+              x,
+              y: height - yTop - coverH,
+              width: coverW,
+              height: coverH,
+              color: rgb(1, 1, 1),
+              borderWidth: 0
+            });
+            // 2. Draw replacement text if user didn't delete it all
+            if (item.text && item.text.trim()) {
+              const font = await resolveFont(outDoc, item.fontFamily, item.bold, item.italic);
+              const size = (item.fontSize || 14) * 0.78;
+              page.drawText(item.text, {
+                x: x + 2,
+                y: height - yTop - size - 1,
+                size,
+                font,
+                color: col,
+                maxWidth: Math.max(20, w),
+                lineHeight: size * 1.2
+              });
+            }
           } else if (item.type === "text" && item.text) {
             const font = await resolveFont(outDoc, item.fontFamily, item.bold, item.italic);
             const size = (item.fontSize || 16) * 0.78;

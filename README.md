@@ -1,8 +1,3 @@
-The diagram you're thinking of is an **Architecture Diagram** (using Mermaid syntax so GitHub renders it automatically right inside the README).
-
-Here is the complete, updated **`README.md`** in a single unbroken block—with the Mermaid **Architecture Diagram** added, all `[cite: 1]` artifacts stripped, and all **20 tools** (including `pdf-form-maker.html` and the unified download screen) documented:
-
-```markdown
 # Petrovest PDF
 
 All-in-one visual PDF editor, interactive PDF form maker, document converter, and PDF security suite built on a zero-latency split-compute architecture.

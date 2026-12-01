@@ -12,7 +12,7 @@
 <body class="flex min-h-screen flex-col bg-[#f5f6f8] text-slate-900">
   <div id="app-header"></div>
 
-  <section class="studio-layout flex-grow">
+  <section id="workspaceStage" class="studio-layout flex-grow">
     <div class="studio-canvas">
       <div class="mb-3 flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live HTML Editor &amp; Document Preview</span>
@@ -73,6 +73,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="/assets/js/site-config.js"></script>
+  <script src="/assets/js/pdf-engine.js"></script>
   <script>
     SITE_CONFIG.mountChrome("html-to-pdf");
 
@@ -125,10 +126,11 @@
       btn.innerHTML = `<span>Generating PDF...</span>`;
 
       try {
-        await window.html2pdf()
+        const filename = `html-document-${Date.now()}.pdf`;
+        const pdfBlob = await window.html2pdf()
           .set({
             margin: 10,
-            filename: `document-${Date.now()}.pdf`,
+            filename,
             image: { type: "jpeg", quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true },
             jsPDF: {
@@ -138,7 +140,9 @@
             }
           })
           .from(previewEl)
-          .save();
+          .outputPdf("blob");
+
+        PdfEngine.downloadBytes(pdfBlob, filename);
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="bi bi-file-earmark-pdf"></i><span>Export to PDF</span>`;

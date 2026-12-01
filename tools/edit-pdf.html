@@ -4,20 +4,96 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edit PDF Online Free — Visual PDF Editor | Petrovest PDF</title>
-  <meta name="description" content="Edit PDF files visually in your browser. Add text, whiteout existing content, draw signatures, insert images, and highlight pages.">
+  <meta name="description" content="Edit PDF files visually in your browser. Add text, borderless whiteout, redaction, shapes, arrows, stamps, freehand drawings, and signatures.">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="/assets/css/app.css" rel="stylesheet">
+  <style>
+    .doc-item {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      box-sizing: border-box;
+      will-change: left, top, width, height;
+    }
+    .doc-item:hover {
+      outline: 1px dashed rgba(37, 99, 235, 0.55);
+    }
+    .doc-item.selected {
+      outline: 2px solid #e5322d !important;
+      z-index: 25;
+    }
+    .doc-item-resize {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 11px;
+      height: 11px;
+      background: #e5322d;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+      display: none;
+    }
+    .doc-item.selected .doc-item-resize,
+    .doc-item:hover .doc-item-resize {
+      display: block;
+    }
+    .doc-item-delete {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #e5322d;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    }
+    .doc-item.selected .doc-item-delete,
+    .doc-item:hover .doc-item-delete {
+      display: flex;
+    }
+    .doc-item-text {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      cursor: text;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 2px 4px;
+    }
+    .stamp-badge {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      border: 3px solid currentColor;
+      border-radius: 6px;
+      text-transform: uppercase;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#f5f6f8] text-slate-900">
   <div id="app-header"></div>
 
-  <!-- Upload Screen (Shown before PDF is loaded) -->
+  <!-- Upload Screen -->
   <main id="uploadStage" class="flex-grow px-4 py-10">
     <div class="mx-auto max-w-3xl text-center">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Visual Online PDF Editor</h1>
       <p class="mt-2 text-base text-slate-600">
-        See your document live as you edit: add text, whiteout existing text, draw signatures, and insert images.
+        Fast, zero-latency browser editing: add rich text, borderless whiteout, blackout redaction, shapes, arrows, stamps, and signatures.
       </p>
     </div>
 
@@ -31,58 +107,79 @@
     </div>
   </main>
 
-  <!-- Sejda-Style Interactive Visual Editor (Shown once PDF is loaded) -->
+  <!-- Interactive Visual Editor -->
   <section id="editorStage" class="hidden flex-grow flex-col">
     <!-- Top Floating Action Toolbar -->
-    <div class="editor-toolbar">
-      <button type="button" class="tool-btn active" data-mode="select" title="Select & Move Items">
+    <div class="editor-toolbar flex-wrap">
+      <button type="button" class="tool-btn active" data-mode="select" title="Select, Move & Resize">
         <i class="bi bi-cursor-fill"></i> Select
       </button>
       <button type="button" class="tool-btn" data-mode="text" title="Click on page to add text">
-        <i class="bi bi-fonts"></i> Add Text
+        <i class="bi bi-fonts"></i> Text
       </button>
-      <button type="button" class="tool-btn" data-mode="whiteout" title="Cover existing text with a white box">
+      <button type="button" class="tool-btn" data-mode="whiteout" title="Borderless pure-white cover box">
         <i class="bi bi-eraser-fill"></i> Whiteout
       </button>
-      <button type="button" class="tool-btn" data-mode="highlight" title="Add a yellow highlight strip">
+      <button type="button" class="tool-btn" data-mode="redact" title="Solid black redaction bar">
+        <i class="bi bi-eye-slash-fill"></i> Redact
+      </button>
+      <button type="button" class="tool-btn" data-mode="highlight" title="Translucent highlight bar">
         <i class="bi bi-highlighter"></i> Highlight
       </button>
-      <button type="button" id="openSignModalBtn" class="tool-btn" title="Draw & insert signature">
-        <i class="bi bi-pen-fill"></i> Sign
+      <button type="button" class="tool-btn" data-mode="draw" title="Freehand pen drawing on page">
+        <i class="bi bi-brush-fill"></i> Draw
       </button>
-      <button type="button" id="insertImageBtn" class="tool-btn" title="Insert PNG/JPG image">
-        <i class="bi bi-image"></i> Image
-      </button>
+
+      <span class="mx-0.5 h-5 w-px bg-slate-200"></span>
+
+      <!-- Shapes & Stamps -->
+      <button type="button" class="tool-btn" data-mode="rect" title="Rectangle box"><i class="bi bi-square"></i> Box</button>
+      <button type="button" class="tool-btn" data-mode="circle" title="Circle / Ellipse"><i class="bi bi-circle"></i> Circle</button>
+      <button type="button" class="tool-btn" data-mode="arrow" title="Pointer Arrow"><i class="bi bi-arrow-up-right"></i> Arrow</button>
+      <button type="button" class="tool-btn" data-mode="line" title="Straight Line"><i class="bi bi-slash-lg"></i> Line</button>
+      <button type="button" id="openStampBtn" class="tool-btn" title="Insert Quick Stamp"><i class="bi bi-patch-check-fill text-emerald-600"></i> Stamp</button>
+      <button type="button" id="openSignModalBtn" class="tool-btn" title="Draw & insert signature"><i class="bi bi-pen-fill"></i> Sign</button>
+      <button type="button" id="insertImageBtn" class="tool-btn" title="Insert PNG/JPG image"><i class="bi bi-image"></i> Image</button>
       <input id="overlayImageInput" type="file" accept="image/png,image/jpeg" hidden>
 
-      <span class="mx-1 h-5 w-px bg-slate-200"></span>
+      <span class="mx-0.5 h-5 w-px bg-slate-200"></span>
 
-      <!-- Active Text Formatting Controls -->
-      <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-        Size:
-        <select id="textSizeSelect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs">
-          <option value="12">12px</option>
-          <option value="14">14px</option>
-          <option value="16" selected>16px</option>
-          <option value="20">20px</option>
-          <option value="26">26px</option>
-          <option value="34">34px</option>
-        </select>
-      </label>
+      <!-- Text & Stroke Formatting -->
+      <select id="fontFamilySelect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold" title="Font">
+        <option value="Helvetica" selected>Sans (Helvetica)</option>
+        <option value="TimesRoman">Serif (Times)</option>
+        <option value="Courier">Mono (Courier)</option>
+      </select>
 
-      <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-        Color:
-        <input id="textColorInput" type="color" value="#0f172a" class="h-6 w-7 cursor-pointer rounded border border-slate-300">
-      </label>
+      <button type="button" id="boldToggleBtn" class="tool-btn px-2 font-black" title="Bold">B</button>
+      <button type="button" id="italicToggleBtn" class="tool-btn px-2 italic" title="Italic">I</button>
 
-      <span class="mx-1 h-5 w-px bg-slate-200"></span>
+      <select id="textSizeSelect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold" title="Font Size">
+        <option value="11">11px</option>
+        <option value="13">13px</option>
+        <option value="16" selected>16px</option>
+        <option value="20">20px</option>
+        <option value="26">26px</option>
+        <option value="34">34px</option>
+      </select>
 
+      <input id="textColorInput" type="color" value="#0f172a" title="Color" class="h-6 w-7 cursor-pointer rounded border border-slate-300">
+
+      <select id="strokeWidthSelect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs font-semibold" title="Line / Shape Thickness">
+        <option value="2" selected>2px line</option>
+        <option value="4">4px line</option>
+        <option value="6">6px line</option>
+      </select>
+
+      <span class="mx-0.5 h-5 w-px bg-slate-200"></span>
+
+      <button type="button" id="undoBtn" class="tool-btn" title="Undo last item"><i class="bi bi-arrow-counterclockwise"></i></button>
       <button type="button" id="zoomOutBtn" class="tool-btn" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
-      <span id="zoomLabel" class="text-xs font-bold text-slate-600">125%</span>
+      <span id="zoomLabel" class="text-xs font-bold text-slate-600">120%</span>
       <button type="button" id="zoomInBtn" class="tool-btn" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
     </div>
 
-    <!-- Split Workspace: Live Document Viewer + Right Inspector -->
+    <!-- Split Workspace -->
     <div class="studio-layout flex-grow">
       <div id="pagesContainer" class="studio-canvas"></div>
 
@@ -93,17 +190,22 @@
         </div>
 
         <div class="mt-3 rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">
-          <strong id="modeTipTitle">Tip — Select Mode:</strong>
-          <span id="modeTipBody">Click <b>Add Text</b>, <b>Whiteout</b>, or <b>Sign</b> in the top bar, then click anywhere on your document page.</span>
+          <strong id="modeTipTitle">Select Mode:</strong>
+          <span id="modeTipBody">Drag any element to move it, or drag its bottom-right dot to resize. Whiteout exports completely borderless.</span>
         </div>
 
         <!-- Selected Element Inspector -->
         <div id="selectedItemPanel" class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Element</span>
-            <button type="button" id="deleteSelectedBtn" class="text-xs font-bold text-[#e5322d] hover:underline">
-              <i class="bi bi-trash"></i> Remove
-            </button>
+            <span id="selectedTypeLabel" class="text-xs font-bold uppercase tracking-wider text-slate-500">Element</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="duplicateSelectedBtn" class="text-xs font-bold text-blue-600 hover:underline" title="Duplicate">
+                <i class="bi bi-copy"></i> Copy
+              </button>
+              <button type="button" id="deleteSelectedBtn" class="text-xs font-bold text-[#e5322d] hover:underline">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+            </div>
           </div>
           <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
             <label>
@@ -114,6 +216,24 @@
               Height (px)
               <input id="itemHeightInput" type="number" class="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1">
             </label>
+          </div>
+          <label id="fillToggleRow" class="mt-2 hidden cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+            <input id="itemFilledCheck" type="checkbox" class="rounded text-[#e5322d]">
+            <span>Solid fill shape</span>
+          </label>
+        </div>
+
+        <!-- Quick Stamp Picker -->
+        <div id="stampDrawer" class="mt-4 hidden rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+          <div class="mb-2 flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>Click to insert stamp on Page <span id="activePageBadge">1</span>:</span>
+            <button type="button" id="closeStampDrawerBtn" class="text-slate-400 hover:text-slate-700">&times;</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-black">
+            <button type="button" data-stamp="APPROVED" data-color="#15803d" class="rounded border-2 border-emerald-700 py-1.5 text-emerald-700 hover:bg-emerald-50">APPROVED</button>
+            <button type="button" data-stamp="CONFIDENTIAL" data-color="#b91c1c" class="rounded border-2 border-red-700 py-1.5 text-red-700 hover:bg-red-50">CONFIDENTIAL</button>
+            <button type="button" data-stamp="DRAFT" data-color="#b45309" class="rounded border-2 border-amber-700 py-1.5 text-amber-700 hover:bg-amber-50">DRAFT</button>
+            <button type="button" data-stamp="PAID" data-color="#1d4ed8" class="rounded border-2 border-blue-700 py-1.5 text-blue-700 hover:bg-blue-50">PAID</button>
           </div>
         </div>
 
@@ -126,8 +246,8 @@
         <!-- Export Button -->
         <div class="mt-4 border-t border-slate-200 pt-4">
           <button type="button" id="exportPdfBtn" class="btn-primary-red w-full text-base">
-            <i class="bi bi-download"></i>
-            <span>Apply &amp; Download PDF</span>
+            <i class="bi bi-check2-circle"></i>
+            <span>Apply &amp; Finish PDF</span>
           </button>
           <button type="button" id="loadAnotherBtn" class="mt-2 w-full rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
             Open Different PDF
@@ -144,14 +264,14 @@
         <h3 class="text-base font-extrabold text-slate-900">Draw Your Signature</h3>
         <button type="button" id="closeSignModalBtn" class="text-slate-400 hover:text-slate-700"><i class="bi bi-x-lg"></i></button>
       </div>
-      <p class="mt-2 text-xs text-slate-500">Draw using your mouse or trackpad below, then click Insert Signature.</p>
+      <p class="mt-2 text-xs text-slate-500">Draw using your mouse, stylus, or touch screen below.</p>
       <canvas id="signaturePad" width="430" height="160" class="mt-3 w-full rounded-xl border border-slate-300 bg-slate-50"></canvas>
       <div class="mt-4 flex items-center justify-between">
         <button type="button" id="clearSignBtn" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
           Clear
         </button>
         <button type="button" id="insertSignBtn" class="rounded-lg bg-[#e5322d] px-4 py-2 text-xs font-bold text-white hover:bg-[#c9221d]">
-          Insert Signature on Page 1
+          Insert Signature
         </button>
       </div>
     </div>
@@ -167,11 +287,15 @@
     let sourceBytes = null;
     let pdfDoc = null;
     let fileName = "edited.pdf";
-    let renderScale = 1.25;
+    let renderScale = 1.2;
     let activeMode = "select";
-    let items = []; // { id, pageNum, type: 'text'|'whiteout'|'highlight'|'image', xRatio, yRatio, wRatio, hRatio, text, fontSize, color, dataUrl }
+    let activePageNum = 1;
+    let isBold = false;
+    let isItalic = false;
+    let items = [];
     let selectedId = null;
-    let pageMetas = []; // { pageNum, width, height, pdfWidth, pdfHeight }
+    let pageMetas = [];
+    let pageObserver = null;
 
     const uploadStage = document.getElementById("uploadStage");
     const editorStage = document.getElementById("editorStage");
@@ -198,23 +322,71 @@
       uploadStage.classList.remove("hidden");
     });
 
-    // Toolbar Mode Switching
+    // Formatting toggles
+    const boldBtn = document.getElementById("boldToggleBtn");
+    const italicBtn = document.getElementById("italicToggleBtn");
+    boldBtn.addEventListener("click", () => {
+      isBold = !isBold;
+      boldBtn.classList.toggle("active", isBold);
+      updateSelectedStyle();
+    });
+    italicBtn.addEventListener("click", () => {
+      isItalic = !isItalic;
+      italicBtn.classList.toggle("active", isItalic);
+      updateSelectedStyle();
+    });
+    document.getElementById("fontFamilySelect").addEventListener("change", updateSelectedStyle);
+    document.getElementById("textSizeSelect").addEventListener("change", updateSelectedStyle);
+    document.getElementById("textColorInput").addEventListener("input", updateSelectedStyle);
+    document.getElementById("strokeWidthSelect").addEventListener("change", updateSelectedStyle);
+
+    function updateSelectedStyle() {
+      const item = items.find((x) => x.id === selectedId);
+      if (!item) return;
+      item.fontFamily = document.getElementById("fontFamilySelect").value;
+      item.fontSize = Number(document.getElementById("textSizeSelect").value);
+      item.color = document.getElementById("textColorInput").value;
+      item.strokeWidth = Number(document.getElementById("strokeWidthSelect").value);
+      item.bold = isBold;
+      item.italic = isItalic;
+      refreshPageOverlays(item.pageNum);
+    }
+
+    // Mode Switching
     const modeTips = {
-      select: ["Select Mode:", "Drag any added text, whiteout box, or signature to reposition it."],
-      text: ["Add Text Mode:", "Click anywhere on a PDF page to place editable text."],
-      whiteout: ["Whiteout Mode:", "Click on a PDF page to place a white cover box over existing text."],
-      highlight: ["Highlight Mode:", "Click on a PDF page to add a translucent yellow highlight bar."]
+      select: ["Select Mode:", "Drag any element to move it, or pull the bottom-right corner handle to resize."],
+      text: ["Text Mode:", "Click anywhere on a page to place editable text."],
+      whiteout: ["Whiteout Mode:", "Click to place a 100% borderless pure-white cover box."],
+      redact: ["Redact Mode:", "Click to place a solid black redaction bar over sensitive info."],
+      highlight: ["Highlight Mode:", "Click to place a translucent highlight bar."],
+      draw: ["Freehand Pen Mode:", "Click and drag directly on any page to draw freehand."],
+      rect: ["Rectangle Mode:", "Click on a page to place a vector rectangle box."],
+      circle: ["Circle Mode:", "Click on a page to place a circle or ellipse."],
+      arrow: ["Arrow Mode:", "Click on a page to place a directional pointer arrow."],
+      line: ["Line Mode:", "Click on a page to place a straight rule line."]
     };
 
-    document.querySelectorAll(".tool-btn[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeMode = btn.dataset.mode;
-        document.querySelectorAll(".tool-btn[data-mode]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const [title, body] = modeTips[activeMode] || modeTips.select;
-        document.getElementById("modeTipTitle").textContent = title;
-        document.getElementById("modeTipBody").textContent = body;
+    function setMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll(".tool-btn[data-mode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === mode);
       });
+      const [title, body] = modeTips[mode] || modeTips.select;
+      document.getElementById("modeTipTitle").textContent = title;
+      document.getElementById("modeTipBody").textContent = body;
+    }
+
+    document.querySelectorAll(".tool-btn[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    // Undo last added element
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = items.pop();
+      if (!last) return;
+      if (selectedId === last.id) selectedId = null;
+      refreshPageOverlays(last.pageNum);
+      syncInspector();
     });
 
     // Zoom Controls
@@ -245,14 +417,32 @@
     }
 
     async function renderAllPages() {
+      if (pageObserver) pageObserver.disconnect();
       pagesContainer.innerHTML = "";
       pageJumpList.innerHTML = "";
       pageMetas = [];
 
+      // Pre-compute page dimensions instantly without blocking on canvas rendering
       for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum += 1) {
+        const page = await pdfDoc.getPage(pageNum);
+        const vp = page.getViewport({ scale: renderScale });
+        const vp1 = page.getViewport({ scale: 1 });
+        const meta = {
+          pageNum,
+          width: Math.floor(vp.width),
+          height: Math.floor(vp.height),
+          pdfWidth: vp1.width,
+          pdfHeight: vp1.height,
+          rendered: false
+        };
+        pageMetas.push(meta);
+
         const stage = document.createElement("div");
         stage.className = "pdf-page-stage";
         stage.id = `pdf-stage-${pageNum}`;
+        stage.dataset.pageNum = pageNum;
+        stage.style.width = `${meta.width}px`;
+        stage.style.height = `${meta.height}px`;
 
         const canvas = document.createElement("canvas");
         const overlay = document.createElement("div");
@@ -263,62 +453,155 @@
         stage.appendChild(overlay);
         pagesContainer.appendChild(stage);
 
-        const meta = await PdfEngine.renderPageToCanvas(pdfDoc, pageNum, canvas, renderScale);
-        stage.style.width = `${meta.width}px`;
-        stage.style.height = `${meta.height}px`;
-        pageMetas.push({ pageNum, ...meta });
-
-        // Jump button in sidebar
         const jumpBtn = document.createElement("button");
         jumpBtn.type = "button";
         jumpBtn.className = "rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-bold text-slate-700 hover:border-red-300 hover:text-[#e5322d]";
         jumpBtn.textContent = `P.${pageNum}`;
-        jumpBtn.addEventListener("click", () => stage.scrollIntoView({ behavior: "smooth", block: "start" }));
+        jumpBtn.addEventListener("click", () => {
+          activePageNum = pageNum;
+          document.getElementById("activePageBadge").textContent = pageNum;
+          stage.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
         pageJumpList.appendChild(jumpBtn);
 
-        overlay.addEventListener("click", (e) => {
-          if (e.target !== overlay) return;
-          const rect = overlay.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-
-          if (activeMode === "text") {
-            addItem({
-              pageNum,
-              type: "text",
-              xRatio: x / meta.width,
-              yRatio: y / meta.height,
-              wRatio: 180 / meta.width,
-              hRatio: 30 / meta.height,
-              text: "Type text here",
-              fontSize: Number(document.getElementById("textSizeSelect").value),
-              color: document.getElementById("textColorInput").value
-            });
-          } else if (activeMode === "whiteout") {
-            addItem({
-              pageNum,
-              type: "whiteout",
-              xRatio: x / meta.width,
-              yRatio: y / meta.height,
-              wRatio: 160 / meta.width,
-              hRatio: 28 / meta.height
-            });
-          } else if (activeMode === "highlight") {
-            addItem({
-              pageNum,
-              type: "highlight",
-              xRatio: x / meta.width,
-              yRatio: y / meta.height,
-              wRatio: 200 / meta.width,
-              hRatio: 20 / meta.height
-            });
-          } else {
-            selectItem(null);
-          }
-        });
-
+        wirePageInteractions(pageNum, overlay, meta);
         renderOverlaysForPage(pageNum, overlay, meta);
       }
+
+      // Lazy-render visible pages smoothly via IntersectionObserver
+      pageObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(async (entry) => {
+            if (!entry.isIntersecting) return;
+            const pageNum = Number(entry.target.dataset.pageNum);
+            activePageNum = pageNum;
+            document.getElementById("activePageBadge").textContent = pageNum;
+            const meta = pageMetas.find((m) => m.pageNum === pageNum);
+            if (meta && !meta.rendered) {
+              meta.rendered = true;
+              const canvas = entry.target.querySelector("canvas");
+              await PdfEngine.renderPageToCanvas(pdfDoc, pageNum, canvas, renderScale);
+            }
+          });
+        },
+        { rootMargin: "400px 0px" }
+      );
+
+      document.querySelectorAll(".pdf-page-stage").forEach((el) => pageObserver.observe(el));
+    }
+
+    function wirePageInteractions(pageNum, overlay, meta) {
+      // Freehand Pen Drawing directly on page
+      overlay.addEventListener("mousedown", (e) => {
+        if (activeMode !== "draw" || e.target !== overlay) return;
+        e.preventDefault();
+        const rect = overlay.getBoundingClientRect();
+        const pts = [{ x: e.clientX - rect.left, y: e.clientY - rect.top }];
+
+        const liveSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        liveSvg.setAttribute("class", "pointer-events-none absolute inset-0 h-full w-full");
+        const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const color = document.getElementById("textColorInput").value;
+        const sw = Number(document.getElementById("strokeWidthSelect").value);
+        pathEl.setAttribute("fill", "none");
+        pathEl.setAttribute("stroke", color);
+        pathEl.setAttribute("stroke-width", sw);
+        pathEl.setAttribute("stroke-linecap", "round");
+        pathEl.setAttribute("stroke-linejoin", "round");
+        liveSvg.appendChild(pathEl);
+        overlay.appendChild(liveSvg);
+
+        const onMove = (ev) => {
+          pts.push({
+            x: Math.max(0, Math.min(meta.width, ev.clientX - rect.left)),
+            y: Math.max(0, Math.min(meta.height, ev.clientY - rect.top))
+          });
+          pathEl.setAttribute("d", pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
+        };
+
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          liveSvg.remove();
+          if (pts.length < 2) return;
+
+          const xs = pts.map((p) => p.x);
+          const ys = pts.map((p) => p.y);
+          const minX = Math.max(0, Math.min(...xs) - sw);
+          const minY = Math.max(0, Math.min(...ys) - sw);
+          const maxX = Math.min(meta.width, Math.max(...xs) + sw);
+          const maxY = Math.min(meta.height, Math.max(...ys) + sw);
+          const w = Math.max(12, maxX - minX);
+          const h = Math.max(12, maxY - minY);
+
+          const normPts = pts.map((p) => ({
+            rx: (p.x - minX) / w,
+            ry: (p.y - minY) / h
+          }));
+
+          addItem({
+            pageNum,
+            type: "draw",
+            xRatio: minX / meta.width,
+            yRatio: minY / meta.height,
+            wRatio: w / meta.width,
+            hRatio: h / meta.height,
+            points: normPts,
+            color,
+            strokeWidth: sw
+          });
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+
+      // Click-to-place items
+      overlay.addEventListener("click", (e) => {
+        if (e.target !== overlay || activeMode === "draw") return;
+        activePageNum = pageNum;
+        document.getElementById("activePageBadge").textContent = pageNum;
+
+        const rect = overlay.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const color = document.getElementById("textColorInput").value;
+        const strokeWidth = Number(document.getElementById("strokeWidthSelect").value);
+
+        const presets = {
+          text: {
+            w: 190, h: 30,
+            text: "Type text here",
+            fontSize: Number(document.getElementById("textSizeSelect").value),
+            fontFamily: document.getElementById("fontFamilySelect").value,
+            bold: isBold,
+            italic: isItalic,
+            color
+          },
+          whiteout: { w: 160, h: 26 },
+          redact: { w: 170, h: 26 },
+          highlight: { w: 200, h: 20, color },
+          rect: { w: 150, h: 90, color, strokeWidth, filled: false },
+          circle: { w: 110, h: 110, color, strokeWidth, filled: false },
+          arrow: { w: 140, h: 36, color, strokeWidth },
+          line: { w: 160, h: 16, color, strokeWidth }
+        };
+
+        if (presets[activeMode]) {
+          const p = presets[activeMode];
+          addItem({
+            pageNum,
+            type: activeMode,
+            xRatio: x / meta.width,
+            yRatio: y / meta.height,
+            wRatio: p.w / meta.width,
+            hRatio: p.h / meta.height,
+            ...p
+          });
+        } else {
+          selectItem(null);
+        }
+      });
     }
 
     function addItem(payload) {
@@ -326,6 +609,7 @@
       items.push({ id, ...payload });
       selectedId = id;
       refreshPageOverlays(payload.pageNum);
+      updateSelectionClasses();
       syncInspector();
     }
 
@@ -337,12 +621,55 @@
       }
     }
 
+    // Fast O(N) CSS class toggle instead of rebuilding every page DOM node
+    function updateSelectionClasses() {
+      document.querySelectorAll(".doc-item").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.itemId === selectedId);
+      });
+    }
+
+    function buildVectorSvg(item) {
+      const c = item.color || "#0f172a";
+      const sw = item.strokeWidth || 2;
+      if (item.type === "rect") {
+        return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="h-full w-full pointer-events-none">
+          <rect x="2" y="2" width="96" height="96" fill="${item.filled ? c : "none"}" stroke="${c}" stroke-width="${sw * 1.5}" vector-effect="non-scaling-stroke"/>
+        </svg>`;
+      }
+      if (item.type === "circle") {
+        return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="h-full w-full pointer-events-none">
+          <ellipse cx="50" cy="50" rx="47" ry="47" fill="${item.filled ? c : "none"}" stroke="${c}" stroke-width="${sw * 1.5}" vector-effect="non-scaling-stroke"/>
+        </svg>`;
+      }
+      if (item.type === "line") {
+        return `<svg viewBox="0 0 100 20" preserveAspectRatio="none" class="h-full w-full pointer-events-none">
+          <line x1="2" y1="10" x2="98" y2="10" stroke="${c}" stroke-width="${sw * 1.5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>`;
+      }
+      if (item.type === "arrow") {
+        return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" class="h-full w-full pointer-events-none">
+          <line x1="4" y1="15" x2="86" y2="15" stroke="${c}" stroke-width="${sw * 1.5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <polygon points="84,6 98,15 84,24" fill="${c}"/>
+        </svg>`;
+      }
+      if (item.type === "draw" && item.points) {
+        const d = item.points
+          .map((p, i) => `${i === 0 ? "M" : "L"}${(p.rx * 100).toFixed(2)},${(p.ry * 100).toFixed(2)}`)
+          .join(" ");
+        return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="h-full w-full pointer-events-none">
+          <path d="${d}" fill="none" stroke="${c}" stroke-width="${sw * 1.2}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>`;
+      }
+      return "";
+    }
+
     function renderOverlaysForPage(pageNum, overlay, meta) {
       overlay.innerHTML = "";
       items
         .filter((it) => it.pageNum === pageNum)
         .forEach((item) => {
           const el = document.createElement("div");
+          el.dataset.itemId = item.id;
           el.className = "doc-item" + (item.id === selectedId ? " selected" : "");
           el.style.left = `${item.xRatio * meta.width}px`;
           el.style.top = `${item.yRatio * meta.height}px`;
@@ -350,10 +677,21 @@
           el.style.height = `${item.hRatio * meta.height}px`;
 
           if (item.type === "whiteout") {
+            // Pure borderless white — no outline
             el.style.background = "#ffffff";
-            el.style.border = "1px solid #cbd5e1";
+          } else if (item.type === "redact") {
+            el.style.background = "#000000";
           } else if (item.type === "highlight") {
             el.style.background = "rgba(250, 204, 21, 0.42)";
+          } else if (["rect", "circle", "line", "arrow", "draw"].includes(item.type)) {
+            el.innerHTML = buildVectorSvg(item);
+          } else if (item.type === "stamp") {
+            const badge = document.createElement("div");
+            badge.className = "stamp-badge";
+            badge.style.color = item.color || "#15803d";
+            badge.style.fontSize = `${Math.max(11, Math.round(item.hRatio * meta.height * 0.44))}px`;
+            badge.textContent = item.text;
+            el.appendChild(badge);
           } else if (item.type === "image") {
             const img = document.createElement("img");
             img.src = item.dataUrl;
@@ -367,8 +705,16 @@
             editable.className = "doc-item-text";
             editable.contentEditable = "true";
             editable.textContent = item.text;
-            editable.style.fontSize = `${item.fontSize * (renderScale / 1.25)}px`;
+            editable.style.fontSize = `${item.fontSize * (renderScale / 1.2)}px`;
             editable.style.color = item.color;
+            editable.style.fontWeight = item.bold ? "700" : "400";
+            editable.style.fontStyle = item.italic ? "italic" : "normal";
+            editable.style.fontFamily =
+              item.fontFamily === "TimesRoman"
+                ? "Georgia, 'Times New Roman', serif"
+                : item.fontFamily === "Courier"
+                ? "'Courier New', monospace"
+                : "Helvetica, Arial, sans-serif";
             editable.addEventListener("input", () => {
               item.text = editable.textContent;
             });
@@ -389,22 +735,49 @@
           });
           el.appendChild(delBtn);
 
-          // Drag to move
+          // Resize handle
+          const resHandle = document.createElement("div");
+          resHandle.className = "doc-item-resize";
+          el.appendChild(resHandle);
+
+          // Smooth rAF Drag & Resize
           el.addEventListener("mousedown", (ev) => {
             if (ev.target === delBtn) return;
             selectItem(item.id);
+            const isResizing = ev.target === resHandle;
             const startX = ev.clientX;
             const startY = ev.clientY;
             const origX = item.xRatio * meta.width;
             const origY = item.yRatio * meta.height;
+            const origW = item.wRatio * meta.width;
+            const origH = item.hRatio * meta.height;
+            let rafPending = false;
 
             const onMove = (moveEv) => {
-              const nx = Math.max(0, Math.min(meta.width - 20, origX + (moveEv.clientX - startX)));
-              const ny = Math.max(0, Math.min(meta.height - 15, origY + (moveEv.clientY - startY)));
-              item.xRatio = nx / meta.width;
-              item.yRatio = ny / meta.height;
-              el.style.left = `${nx}px`;
-              el.style.top = `${ny}px`;
+              if (rafPending) return;
+              rafPending = true;
+              requestAnimationFrame(() => {
+                rafPending = false;
+                const dx = moveEv.clientX - startX;
+                const dy = moveEv.clientY - startY;
+                if (isResizing) {
+                  const nw = Math.max(16, Math.min(meta.width - origX, origW + dx));
+                  const nh = Math.max(12, Math.min(meta.height - origY, origH + dy));
+                  item.wRatio = nw / meta.width;
+                  item.hRatio = nh / meta.height;
+                  el.style.width = `${nw}px`;
+                  el.style.height = `${nh}px`;
+                  document.getElementById("itemWidthInput").value = Math.round(nw);
+                  document.getElementById("itemHeightInput").value = Math.round(nh);
+                } else {
+                  const nx = Math.max(0, Math.min(meta.width - 16, origX + dx));
+                  const ny = Math.max(0, Math.min(meta.height - 12, origY + dy));
+                  item.xRatio = nx / meta.width;
+                  item.yRatio = ny / meta.height;
+                  el.style.left = `${nx}px`;
+                  el.style.top = `${ny}px`;
+                }
+              });
             };
 
             const onUp = () => {
@@ -421,7 +794,7 @@
 
     function selectItem(id) {
       selectedId = id;
-      pageMetas.forEach((m) => refreshPageOverlays(m.pageNum));
+      updateSelectionClasses();
       syncInspector();
     }
 
@@ -434,15 +807,30 @@
       }
       const meta = pageMetas.find((m) => m.pageNum === item.pageNum);
       panel.classList.remove("hidden");
+      document.getElementById("selectedTypeLabel").textContent = item.type;
       document.getElementById("itemWidthInput").value = Math.round(item.wRatio * meta.width);
       document.getElementById("itemHeightInput").value = Math.round(item.hRatio * meta.height);
+
+      const fillRow = document.getElementById("fillToggleRow");
+      const canFill = item.type === "rect" || item.type === "circle";
+      fillRow.classList.toggle("hidden", !canFill);
+      fillRow.classList.toggle("flex", canFill);
+      document.getElementById("itemFilledCheck").checked = Boolean(item.filled);
     }
+
+    document.getElementById("itemFilledCheck").addEventListener("change", (e) => {
+      const item = items.find((x) => x.id === selectedId);
+      if (item) {
+        item.filled = e.target.checked;
+        refreshPageOverlays(item.pageNum);
+      }
+    });
 
     document.getElementById("itemWidthInput").addEventListener("change", (e) => {
       const item = items.find((x) => x.id === selectedId);
       const meta = item && pageMetas.find((m) => m.pageNum === item.pageNum);
       if (item && meta) {
-        item.wRatio = Math.max(20, Number(e.target.value)) / meta.width;
+        item.wRatio = Math.max(16, Number(e.target.value)) / meta.width;
         refreshPageOverlays(item.pageNum);
       }
     });
@@ -456,6 +844,16 @@
       }
     });
 
+    document.getElementById("duplicateSelectedBtn").addEventListener("click", () => {
+      const item = items.find((x) => x.id === selectedId);
+      if (!item) return;
+      addItem({
+        ...JSON.parse(JSON.stringify(item)),
+        xRatio: Math.min(0.85, item.xRatio + 0.03),
+        yRatio: Math.min(0.85, item.yRatio + 0.03)
+      });
+    });
+
     document.getElementById("deleteSelectedBtn").addEventListener("click", () => {
       const item = items.find((x) => x.id === selectedId);
       if (!item) return;
@@ -465,7 +863,27 @@
       syncInspector();
     });
 
-    // Insert Image
+    // Quick Stamp Drawer
+    const stampDrawer = document.getElementById("stampDrawer");
+    document.getElementById("openStampBtn").addEventListener("click", () => stampDrawer.classList.toggle("hidden"));
+    document.getElementById("closeStampDrawerBtn").addEventListener("click", () => stampDrawer.classList.add("hidden"));
+    document.querySelectorAll("[data-stamp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addItem({
+          pageNum: activePageNum,
+          type: "stamp",
+          text: btn.dataset.stamp,
+          color: btn.dataset.color,
+          xRatio: 0.34,
+          yRatio: 0.14,
+          wRatio: 0.28,
+          hRatio: 0.065
+        });
+        stampDrawer.classList.add("hidden");
+      });
+    });
+
+    // Insert Image onto currently viewed page
     const overlayImageInput = document.getElementById("overlayImageInput");
     document.getElementById("insertImageBtn").addEventListener("click", () => overlayImageInput.click());
     overlayImageInput.addEventListener("change", (e) => {
@@ -474,11 +892,11 @@
       const reader = new FileReader();
       reader.onload = () => {
         addItem({
-          pageNum: 1,
+          pageNum: activePageNum,
           type: "image",
-          xRatio: 0.12,
-          yRatio: 0.12,
-          wRatio: 0.25,
+          xRatio: 0.14,
+          yRatio: 0.14,
+          wRatio: 0.26,
           hRatio: 0.14,
           dataUrl: reader.result
         });
@@ -515,7 +933,7 @@
     document.getElementById("insertSignBtn").addEventListener("click", () => {
       const dataUrl = sigPad.toDataURL("image/png");
       addItem({
-        pageNum: 1,
+        pageNum: activePageNum,
         type: "image",
         xRatio: 0.15,
         yRatio: 0.72,
@@ -526,15 +944,37 @@
       signModal.classList.add("hidden");
     });
 
-    // Burn all edits into PDF via pdf-lib & Download
+    // Embed standard fonts helper
+    async function resolveFont(outDoc, family, bold, italic) {
+      const { StandardFonts } = window.PDFLib;
+      if (family === "TimesRoman") {
+        if (bold && italic) return outDoc.embedFont(StandardFonts.TimesRomanBoldItalic);
+        if (bold) return outDoc.embedFont(StandardFonts.TimesRomanBold);
+        if (italic) return outDoc.embedFont(StandardFonts.TimesRomanItalic);
+        return outDoc.embedFont(StandardFonts.TimesRoman);
+      }
+      if (family === "Courier") {
+        if (bold && italic) return outDoc.embedFont(StandardFonts.CourierBoldOblique);
+        if (bold) return outDoc.embedFont(StandardFonts.CourierBold);
+        if (italic) return outDoc.embedFont(StandardFonts.CourierOblique);
+        return outDoc.embedFont(StandardFonts.Courier);
+      }
+      if (bold && italic) return outDoc.embedFont(StandardFonts.HelveticaBoldOblique);
+      if (bold) return outDoc.embedFont(StandardFonts.HelveticaBold);
+      if (italic) return outDoc.embedFont(StandardFonts.HelveticaOblique);
+      return outDoc.embedFont(StandardFonts.Helvetica);
+    }
+
+    // Export all edits cleanly into PDF
     document.getElementById("exportPdfBtn").addEventListener("click", async () => {
       const btn = document.getElementById("exportPdfBtn");
       btn.disabled = true;
-      btn.innerHTML = `<span>Saving PDF...</span>`;
+      btn.innerHTML = `<span>Applying Edits...</span>`;
 
       try {
-        const outDoc = await window.PDFLib.PDFDocument.load(sourceBytes.slice(0));
-        const font = await outDoc.embedFont(window.PDFLib.StandardFonts.Helvetica);
+        const { PDFDocument, rgb } = window.PDFLib;
+        const outDoc = await PDFDocument.load(sourceBytes.slice(0));
+        const boldStampFont = await outDoc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
         const pages = outDoc.getPages();
 
         for (const item of items) {
@@ -547,33 +987,81 @@
           const h = item.hRatio * height;
           const yTop = item.yRatio * height;
           const yBottom = height - yTop - h;
+          const { r, g, b } = PdfEngine.hexToRgbNormalized(item.color || "#0f172a");
+          const col = rgb(r, g, b);
+          const sw = (item.strokeWidth || 2) * 0.75;
 
           if (item.type === "whiteout") {
-            page.drawRectangle({
-              x,
-              y: yBottom,
-              width: w,
-              height: h,
-              color: window.PDFLib.rgb(1, 1, 1)
-            });
+            page.drawRectangle({ x, y: yBottom, width: w, height: h, color: rgb(1, 1, 1), borderWidth: 0 });
+          } else if (item.type === "redact") {
+            page.drawRectangle({ x, y: yBottom, width: w, height: h, color: rgb(0, 0, 0), borderWidth: 0 });
           } else if (item.type === "highlight") {
+            page.drawRectangle({ x, y: yBottom, width: w, height: h, color: rgb(0.98, 0.8, 0.08), opacity: 0.42 });
+          } else if (item.type === "rect") {
             page.drawRectangle({
               x,
               y: yBottom,
               width: w,
               height: h,
-              color: window.PDFLib.rgb(0.98, 0.8, 0.08),
-              opacity: 0.42
+              color: item.filled ? col : undefined,
+              borderColor: col,
+              borderWidth: sw
+            });
+          } else if (item.type === "circle") {
+            page.drawEllipse({
+              x: x + w / 2,
+              y: yBottom + h / 2,
+              xScale: w / 2,
+              yScale: h / 2,
+              color: item.filled ? col : undefined,
+              borderColor: col,
+              borderWidth: sw
+            });
+          } else if (item.type === "line") {
+            const midY = yBottom + h / 2;
+            page.drawLine({ start: { x, y: midY }, end: { x: x + w, y: midY }, thickness: sw, color: col });
+          } else if (item.type === "arrow") {
+            const midY = yBottom + h / 2;
+            const headLen = Math.min(14, w * 0.28);
+            page.drawLine({ start: { x, y: midY }, end: { x: x + w - headLen * 0.6, y: midY }, thickness: sw, color: col });
+            page.drawSvgPath(`M 0 0 L ${headLen} ${headLen * 0.55} L 0 ${headLen * 1.1} Z`, {
+              x: x + w - headLen,
+              y: midY + headLen * 0.55,
+              color: col
+            });
+          } else if (item.type === "draw" && item.points && item.points.length > 1) {
+            for (let i = 1; i < item.points.length; i += 1) {
+              const p0 = item.points[i - 1];
+              const p1 = item.points[i];
+              page.drawLine({
+                start: { x: x + p0.rx * w, y: yBottom + h - p0.ry * h },
+                end: { x: x + p1.rx * w, y: yBottom + h - p1.ry * h },
+                thickness: sw,
+                color: col
+              });
+            }
+          } else if (item.type === "stamp") {
+            page.drawRectangle({ x, y: yBottom, width: w, height: h, borderColor: col, borderWidth: 2.2 });
+            const sz = Math.max(10, h * 0.48);
+            const tw = boldStampFont.widthOfTextAtSize(item.text, sz);
+            page.drawText(item.text, {
+              x: x + Math.max(4, (w - tw) / 2),
+              y: yBottom + (h - sz) / 2 + 2,
+              size: sz,
+              font: boldStampFont,
+              color: col
             });
           } else if (item.type === "text" && item.text) {
-            const { r, g, b } = PdfEngine.hexToRgbNormalized(item.color);
+            const font = await resolveFont(outDoc, item.fontFamily, item.bold, item.italic);
             const size = (item.fontSize || 16) * 0.78;
             page.drawText(item.text, {
-              x: x + 2,
+              x: x + 3,
               y: height - yTop - size - 2,
               size,
               font,
-              color: window.PDFLib.rgb(r, g, b)
+              color: col,
+              maxWidth: Math.max(20, w - 4),
+              lineHeight: size * 1.25
             });
           } else if (item.type === "image" && item.dataUrl) {
             const imgBytes = await fetch(item.dataUrl).then((r) => r.arrayBuffer());
@@ -588,7 +1076,7 @@
         PdfEngine.downloadBytes(savedBytes, fileName);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="bi bi-download"></i><span>Apply &amp; Download PDF</span>`;
+        btn.innerHTML = `<i class="bi bi-check2-circle"></i><span>Apply &amp; Finish PDF</span>`;
       }
     });
   </script>

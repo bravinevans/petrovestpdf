@@ -1,6 +1,6 @@
 :root {
-  --brand-red: #e5322d;
-  --brand-red-hover: #c9221d;
+  --brand-red: #f59e0b;
+  --brand-red-hover: #d97706;
   --canvas-bg: #eef0f4;
   --surface: #ffffff;
   --border: #e2e8f0;
@@ -186,7 +186,7 @@ body {
   height: 22px;
   border-radius: 999px;
   border: none;
-  background: #e5322d;
+  background: #f59e0b;
   color: #ffffff;
   font-size: 11px;
   display: none;
@@ -248,4 +248,77 @@ body {
     display: flex;
     flex-direction: column;
   }
+}
+
+
+/* Flat High-Contrast Graphite, Amber & Cyan Theme (Zero Gradients / Zero Glows) */
+body {
+  background-color: #101318 !important;
+  color: #f1f5f9 !important;
+}
+header, footer, .studio-sidebar, .editor-toolbar, .modal-card-custom {
+  background-color: #151921 !important;
+  border-color: #262d3a !important;
+  color: #f1f5f9 !important;
+}
+.studio-canvas {
+  background-color: #0d1015 !important;
+}
+.dropzone-box {
+  background-color: #181d24 !important;
+  border-color: #2e3746 !important;
+}
+.dropzone-box.is-hover {
+  background-color: #1e2530 !important;
+  border-color: #06b6d4 !important;
+}
+.btn-primary-red {
+  background: #f59e0b !important;
+  color: #0b0e13 !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+.btn-primary-red:hover {
+  background: #d97706 !important;
+}
+.tool-btn {
+  background-color: #1e242e !important;
+  border-color: #2e3746 !important;
+  color: #e2e8f0 !important;
+}
+.tool-btn:hover {
+  border-color: #06b6d4 !important;
+  color: #22d3ee !important;
+}
+.tool-btn.active {
+  background-color: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #0b0e13 !important;
+}
+/* Normalize Tailwind light surfaces & text on dark canvas */
+.bg-white, .bg-slate-50, .bg-slate-100, .bg-\[\#f5f6f8\] {
+  background-color: #181d24 !important;
+}
+.bg-white\/95 {
+  background-color: #151921 !important;
+}
+.border-slate-100, .border-slate-200, .border-slate-300 {
+  border-color: #262d3a !important;
+}
+.text-slate-900, .text-slate-800 {
+  color: #f8fafc !important;
+}
+.text-slate-700, .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+.text-slate-500, .text-slate-400 {
+  color: #94a3b8 !important;
+}
+input, select, textarea {
+  background-color: #101318 !important;
+  border-color: #2e3746 !important;
+  color: #f8fafc !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #06b6d4 !important;
 }

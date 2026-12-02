@@ -50,7 +50,7 @@ Petrovest PDF splits workloads across two tiers so core PDF operations run insta
 
 ---
 
-## Tool Suite (20 Tools)
+## Tool Suite (21 Tools)
 
 | Category | Tools | Execution Engine |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ petrovestpdf/
 ├── index.html                  # Main landing page & live tool search/filter
 ├── favicon.svg                 # Vector brand favicon
 ├── robots.txt                  # Search engine crawl rules
-├── sitemap.xml                 # XML sitemap covering all 20 tools
+├── sitemap.xml                 # XML sitemap covering all 21 tools
 ├── llms.txt                    # AI search & crawler index manifest
 ├── assets/
 │   ├── Screenshot.png          # UI preview screenshot
@@ -86,6 +86,7 @@ petrovestpdf/
 │   ├── organize-pdf.html
 │   ├── rotate-pdf.html
 │   ├── delete-pages.html
+│   ├── rename-pdf.html
 │   ├── page-numbers.html
 │   ├── watermark-pdf.html
 │   ├── compress-pdf.html

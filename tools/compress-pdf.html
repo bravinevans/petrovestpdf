@@ -59,8 +59,8 @@
           <div class="font-extrabold text-slate-900">Extreme Compression</div>
           <div class="mt-0.5 text-slate-500">Smallest file size (96 DPI, 55% JPEG quality) — best for email.</div>
         </button>
-        <button type="button" data-level="recommended" class="level-card w-full rounded-xl border-2 border-[#e5322d] bg-red-50/60 p-3 text-left transition">
-          <div class="font-extrabold text-[#e5322d]">Recommended Compression</div>
+        <button type="button" data-level="recommended" class="level-card w-full rounded-xl border-2 border-[#f59e0b] bg-amber-500/15/60 p-3 text-left transition">
+          <div class="font-extrabold text-[#f59e0b]">Recommended Compression</div>
           <div class="mt-0.5 text-slate-600">Balanced size and crisp readability (130 DPI, 72% quality).</div>
         </button>
         <button type="button" data-level="less" class="level-card w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-red-300">
@@ -110,11 +110,11 @@
       card.addEventListener("click", () => {
         selectedLevel = card.dataset.level;
         document.querySelectorAll(".level-card").forEach((c) => {
-          c.classList.remove("border-2", "border-[#e5322d]", "bg-red-50/60");
+          c.classList.remove("border-2", "border-[#f59e0b]", "bg-amber-500/15/60");
           c.classList.add("border", "border-slate-200", "bg-white");
         });
         card.classList.remove("border", "border-slate-200", "bg-white");
-        card.classList.add("border-2", "border-[#e5322d]", "bg-red-50/60");
+        card.classList.add("border-2", "border-[#f59e0b]", "bg-amber-500/15/60");
       });
     });
 

@@ -20,7 +20,7 @@
       outline: 1px dashed rgba(37, 99, 235, 0.55);
     }
     .doc-item.selected {
-      outline: 2px solid #e5322d !important;
+      outline: 2px solid #f59e0b !important;
       z-index: 25;
     }
     .doc-item-resize {
@@ -29,7 +29,7 @@
       bottom: -5px;
       width: 11px;
       height: 11px;
-      background: #e5322d;
+      background: #f59e0b;
       border: 2px solid #fff;
       border-radius: 50%;
       cursor: nwse-resize;
@@ -46,7 +46,7 @@
       width: 20px;
       height: 20px;
       border-radius: 9999px;
-      background: #e5322d;
+      background: #f59e0b;
       color: #fff;
       font-size: 13px;
       line-height: 1;
@@ -218,7 +218,7 @@
               <button type="button" id="duplicateSelectedBtn" class="text-xs font-bold text-blue-600 hover:underline" title="Duplicate">
                 <i class="bi bi-copy"></i> Copy
               </button>
-              <button type="button" id="deleteSelectedBtn" class="text-xs font-bold text-[#e5322d] hover:underline">
+              <button type="button" id="deleteSelectedBtn" class="text-xs font-bold text-[#f59e0b] hover:underline">
                 <i class="bi bi-trash"></i> Remove
               </button>
             </div>
@@ -234,7 +234,7 @@
             </label>
           </div>
           <label id="fillToggleRow" class="mt-2 hidden cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
-            <input id="itemFilledCheck" type="checkbox" class="rounded text-[#e5322d]">
+            <input id="itemFilledCheck" type="checkbox" class="rounded text-[#f59e0b]">
             <span>Solid fill shape</span>
           </label>
         </div>
@@ -247,7 +247,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2 text-[11px] font-black">
             <button type="button" data-stamp="APPROVED" data-color="#15803d" class="rounded border-2 border-emerald-700 py-1.5 text-emerald-700 hover:bg-emerald-50">APPROVED</button>
-            <button type="button" data-stamp="CONFIDENTIAL" data-color="#b91c1c" class="rounded border-2 border-red-700 py-1.5 text-red-700 hover:bg-red-50">CONFIDENTIAL</button>
+            <button type="button" data-stamp="CONFIDENTIAL" data-color="#b91c1c" class="rounded border-2 border-red-700 py-1.5 text-red-700 hover:bg-amber-500/15">CONFIDENTIAL</button>
             <button type="button" data-stamp="DRAFT" data-color="#b45309" class="rounded border-2 border-amber-700 py-1.5 text-amber-700 hover:bg-amber-50">DRAFT</button>
             <button type="button" data-stamp="PAID" data-color="#1d4ed8" class="rounded border-2 border-blue-700 py-1.5 text-blue-700 hover:bg-blue-50">PAID</button>
           </div>
@@ -286,7 +286,7 @@
         <button type="button" id="clearSignBtn" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
           Clear
         </button>
-        <button type="button" id="insertSignBtn" class="rounded-lg bg-[#e5322d] px-4 py-2 text-xs font-bold text-white hover:bg-[#c9221d]">
+        <button type="button" id="insertSignBtn" class="rounded-lg bg-[#f59e0b] px-4 py-2 text-xs font-bold text-white hover:bg-[#d97706]">
           Insert Signature
         </button>
       </div>
@@ -551,7 +551,7 @@
 
         const jumpBtn = document.createElement("button");
         jumpBtn.type = "button";
-        jumpBtn.className = "rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-bold text-slate-700 hover:border-red-300 hover:text-[#e5322d]";
+        jumpBtn.className = "rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-bold text-slate-700 hover:border-red-300 hover:text-[#22d3ee]";
         jumpBtn.textContent = `P.${pageNum}`;
         jumpBtn.addEventListener("click", () => {
           activePageNum = pageNum;

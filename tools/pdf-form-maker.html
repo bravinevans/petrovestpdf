@@ -26,7 +26,7 @@
       white-space: nowrap;
     }
     .field-box.is-selected {
-      border-color: #e5322d;
+      border-color: #f59e0b;
       background: rgba(254, 226, 226, 0.65);
       color: #7f1d1d;
       box-shadow: 0 0 0 2px rgba(229, 50, 45, 0.25);
@@ -38,7 +38,7 @@
       bottom: 0;
       width: 11px;
       height: 11px;
-      background: #e5322d;
+      background: #f59e0b;
       cursor: nwse-resize;
       border-top-left-radius: 3px;
     }
@@ -62,7 +62,7 @@
           <i class="bi bi-ui-checks-grid text-2xl"></i>
           <span>Select Existing PDF</span>
         </button>
-        <button type="button" id="blankDocBtn" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-4 text-sm font-extrabold text-slate-800 shadow-xs transition hover:border-[#e5322d] hover:text-[#e5322d]">
+        <button type="button" id="blankDocBtn" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-4 text-sm font-extrabold text-slate-800 shadow-xs transition hover:border-[#f59e0b] hover:text-[#22d3ee]">
           <i class="bi bi-file-earmark-plus text-xl"></i>
           <span>Start With Blank A4 Page</span>
         </button>
@@ -85,7 +85,7 @@
           <button type="button" id="prevPageBtn" class="rounded-lg border border-slate-200 px-2.5 py-1 hover:bg-slate-50">&larr;</button>
           <span>Page <span id="currPageNum">1</span> / <span id="totalPagesNum">1</span></span>
           <button type="button" id="nextPageBtn" class="rounded-lg border border-slate-200 px-2.5 py-1 hover:bg-slate-50">&rarr;</button>
-          <button type="button" id="addBlankPageBtn" class="ml-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700 hover:border-red-200 hover:text-[#e5322d]">+ Page</button>
+          <button type="button" id="addBlankPageBtn" class="ml-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700 hover:border-amber-500/30 hover:text-[#22d3ee]">+ Page</button>
         </div>
       </div>
 
@@ -115,24 +115,24 @@
 
         <div>
           <label class="block font-bold text-slate-700">Field Name (Unique ID)</label>
-          <input id="propName" type="text" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono font-semibold focus:border-[#e5322d] focus:outline-none">
+          <input id="propName" type="text" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono font-semibold focus:border-[#f59e0b] focus:outline-none">
         </div>
 
         <div id="defaultTextGroup">
           <label class="block font-bold text-slate-700">Default / Placeholder Text</label>
-          <input id="propValue" type="text" placeholder="Optional initial text" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-medium focus:border-[#e5322d] focus:outline-none">
+          <input id="propValue" type="text" placeholder="Optional initial text" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-medium focus:border-[#f59e0b] focus:outline-none">
         </div>
 
         <div id="checkboxGroup" class="hidden">
           <label class="flex cursor-pointer items-center gap-2 font-bold text-slate-700">
-            <input id="propChecked" type="checkbox" class="rounded text-[#e5322d]">
+            <input id="propChecked" type="checkbox" class="rounded text-[#f59e0b]">
             <span>Checked by default</span>
           </label>
         </div>
 
         <div id="dropdownGroup" class="hidden">
           <label class="block font-bold text-slate-700">Dropdown Options (comma-separated)</label>
-          <input id="propOptions" type="text" placeholder="Option 1, Option 2, Option 3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-medium focus:border-[#e5322d] focus:outline-none">
+          <input id="propOptions" type="text" placeholder="Option 1, Option 2, Option 3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-medium focus:border-[#f59e0b] focus:outline-none">
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -147,7 +147,7 @@
         </div>
 
         <label class="flex cursor-pointer items-center gap-2 font-medium text-slate-700">
-          <input id="propBorder" type="checkbox" checked class="rounded text-[#e5322d]">
+          <input id="propBorder" type="checkbox" checked class="rounded text-[#f59e0b]">
           <span>Draw field border box</span>
         </label>
       </div>

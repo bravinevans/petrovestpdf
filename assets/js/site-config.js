@@ -13,7 +13,7 @@ window.SITE_CONFIG = {
   },
 
   CATEGORIES: [
-    { id: "all", label: "All Tools (20)" },
+    { id: "all", label: "All Tools (21)" },
     { id: "edit", label: "Edit & Sign" },
     { id: "organize", label: "Organize PDF" },
     { id: "optimize", label: "Optimize" },
@@ -28,7 +28,7 @@ window.SITE_CONFIG = {
       category: "edit",
       badge: "Visual Editor",
       icon: "bi-pencil-square",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Add text, whiteout existing content, draw signatures, insert images, and highlight directly on your PDF pages.",
       url: "/tools/edit-pdf.html",
       accept: ".pdf"
@@ -39,7 +39,7 @@ window.SITE_CONFIG = {
       category: "edit",
       badge: "Interactive",
       icon: "bi-ui-checks-grid",
-      color: "bg-blue-50 text-blue-600 border-blue-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Create fillable interactive AcroForm PDFs with text inputs, multi-line boxes, checkboxes, and dropdowns.",
       url: "/tools/pdf-form-maker.html",
       accept: ".pdf"
@@ -50,7 +50,7 @@ window.SITE_CONFIG = {
       category: "organize",
       badge: "Organize",
       icon: "bi-files",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Combine multiple PDF files in the exact visual order you want with live page previews.",
       url: "/tools/merge-pdf.html",
       accept: ".pdf"
@@ -61,7 +61,7 @@ window.SITE_CONFIG = {
       category: "organize",
       badge: "Organize",
       icon: "bi-layout-split",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Visually click pages or enter page ranges to extract or split into separate PDF files.",
       url: "/tools/split-pdf.html",
       accept: ".pdf"
@@ -72,7 +72,7 @@ window.SITE_CONFIG = {
       category: "organize",
       badge: "Organize",
       icon: "bi-grid-1x2",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Drag and drop page thumbnails to reorder, duplicate, rotate, or delete pages visually.",
       url: "/tools/organize-pdf.html",
       accept: ".pdf"
@@ -83,9 +83,21 @@ window.SITE_CONFIG = {
       category: "organize",
       badge: "Organize",
       icon: "bi-arrow-clockwise",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Rotate individual pages or your entire PDF document permanently with instant visual preview.",
       url: "/tools/rotate-pdf.html",
+      accept: ".pdf"
+    },
+    {
+{
+      key: "rename-pdf",
+      title: "Rename PDF",
+      category: "organize",
+      badge: "Organize",
+      icon: "bi-input-cursor-text",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
+      description: "Rename single or multiple PDF files cleanly, update internal PDF metadata titles, and export as PDF or ZIP.",
+      url: "/tools/rename-pdf.html",
       accept: ".pdf"
     },
     {
@@ -94,7 +106,7 @@ window.SITE_CONFIG = {
       category: "organize",
       badge: "Organize",
       icon: "bi-file-earmark-x",
-      color: "bg-red-50 text-[#e5322d] border-red-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Click unwanted pages in the visual grid to remove them and save a clean PDF.",
       url: "/tools/delete-pages.html",
       accept: ".pdf"
@@ -105,7 +117,7 @@ window.SITE_CONFIG = {
       category: "edit",
       badge: "Edit",
       icon: "bi-123",
-      color: "bg-purple-50 text-purple-600 border-purple-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Stamp customizable page numbers onto your PDF with live position and format preview.",
       url: "/tools/page-numbers.html",
       accept: ".pdf"
@@ -116,7 +128,7 @@ window.SITE_CONFIG = {
       category: "edit",
       badge: "Edit",
       icon: "bi-stamp",
-      color: "bg-purple-50 text-purple-600 border-purple-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Overlay custom text watermarks with live preview of angle, size, color, and opacity.",
       url: "/tools/watermark-pdf.html",
       accept: ".pdf"
@@ -127,7 +139,7 @@ window.SITE_CONFIG = {
       category: "optimize",
       badge: "Optimize",
       icon: "bi-arrows-angle-contract",
-      color: "bg-emerald-50 text-emerald-600 border-emerald-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Optimize and shrink PDF file size right in your browser while preserving readability.",
       url: "/tools/compress-pdf.html",
       accept: ".pdf"
@@ -138,7 +150,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "To PDF",
       icon: "bi-filetype-pptx",
-      color: "bg-orange-50 text-orange-600 border-orange-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Convert PPTX and PPT presentations to crisp PDF documents with slide preview.",
       url: "/tools/pptx-to-pdf.html",
       accept: ".pptx,.ppt"
@@ -149,7 +161,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "To PDF",
       icon: "bi-filetype-xlsx",
-      color: "bg-emerald-50 text-emerald-600 border-emerald-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Convert XLSX, XLS, and CSV spreadsheets to formatted PDF tables with live sheet preview.",
       url: "/tools/excel-to-pdf.html",
       accept: ".xlsx,.xls,.csv"
@@ -160,7 +172,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "To PDF",
       icon: "bi-filetype-docx",
-      color: "bg-blue-50 text-blue-600 border-blue-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Convert DOCX and DOC Word documents to clean PDFs with live document preview.",
       url: "/tools/word-to-pdf.html",
       accept: ".docx,.doc"
@@ -171,7 +183,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "From PDF",
       icon: "bi-file-earmark-word",
-      color: "bg-blue-50 text-blue-600 border-blue-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Turn PDF files into editable Microsoft Word (.docx) documents in seconds.",
       url: "/tools/pdf-to-word.html",
       accept: ".pdf"
@@ -182,7 +194,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "To PDF",
       icon: "bi-file-earmark-image",
-      color: "bg-amber-50 text-amber-600 border-amber-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Convert JPG, PNG, and WebP images to PDF with custom page size, orientation, and margins.",
       url: "/tools/jpg-to-pdf.html",
       accept: ".jpg,.jpeg,.png,.webp"
@@ -193,7 +205,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "From PDF",
       icon: "bi-file-image",
-      color: "bg-blue-50 text-blue-600 border-blue-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Render each PDF page into high-resolution JPG images and download individually or as a ZIP.",
       url: "/tools/pdf-to-jpg.html",
       accept: ".pdf"
@@ -204,7 +216,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "To PDF",
       icon: "bi-filetype-html",
-      color: "bg-indigo-50 text-indigo-600 border-indigo-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Write or paste HTML code with live visual preview and export directly to PDF.",
       url: "/tools/html-to-pdf.html",
       accept: ".html,.htm"
@@ -215,7 +227,7 @@ window.SITE_CONFIG = {
       category: "convert",
       badge: "From PDF",
       icon: "bi-file-text",
-      color: "bg-slate-100 text-slate-700 border-slate-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Extract readable text from any PDF document directly in your browser and save as TXT.",
       url: "/tools/pdf-to-text.html",
       accept: ".pdf"
@@ -226,7 +238,7 @@ window.SITE_CONFIG = {
       category: "security",
       badge: "Security",
       icon: "bi-shield-lock-fill",
-      color: "bg-rose-50 text-rose-600 border-rose-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Encrypt your PDF with AES-256 password protection and control printing or copying permissions.",
       url: "/tools/protect-pdf.html",
       accept: ".pdf"
@@ -237,7 +249,7 @@ window.SITE_CONFIG = {
       category: "security",
       badge: "Security",
       icon: "bi-unlock-fill",
-      color: "bg-teal-50 text-teal-600 border-teal-200",
+      color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
       description: "Remove open passwords and print/copy restrictions from your PDF file instantly.",
       url: "/tools/unlock-pdf.html",
       accept: ".pdf"
@@ -312,12 +324,12 @@ window.SITE_CONFIG = {
         <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
           <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <a href="/index.html" class="inline-flex items-center gap-2.5 text-decoration-none">
-              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e5322d] text-white shadow-sm">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f59e0b] text-slate-950 text-white shadow-sm">
                 <i class="bi bi-file-earmark-pdf-fill text-lg"></i>
               </span>
               <span class="flex flex-col leading-none">
                 <span class="text-lg font-extrabold tracking-tight text-slate-900">
-                  ${BRAND.name}<span class="text-[#e5322d]">${BRAND.accent}</span>
+                  ${BRAND.name}<span class="text-[#f59e0b]">${BRAND.accent}</span>
                 </span>
                 <span class="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">${BRAND.tagline}</span>
               </span>
@@ -328,16 +340,16 @@ window.SITE_CONFIG = {
                 .map(
                   (t) => `
                 <a href="${t.url}" class="rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wide transition ${
-                  activeKey === t.key ? "bg-red-50 text-[#e5322d]" : "text-slate-700 hover:bg-red-50 hover:text-[#e5322d]"
+                  activeKey === t.key ? "bg-amber-500/15 text-[#f59e0b]" : "text-slate-700 hover:bg-amber-500/15 hover:text-[#f59e0b]"
                 }">${t.title}</a>`
                 )
                 .join("")}
-              <a href="/index.html#tools" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-[#e5322d]">
+              <a href="/index.html#tools" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-700 transition hover:border-cyan-500/50 hover:bg-cyan-950/40 hover:text-[#f59e0b]">
                 <i class="bi bi-grid-3x3-gap-fill"></i> All Tools (${TOOLS.length})
               </a>
             </nav>
 
-            <a href="/tools/edit-pdf.html" class="inline-flex items-center gap-1.5 rounded-lg bg-[#e5322d] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#c9221d]">
+            <a href="/tools/edit-pdf.html" class="inline-flex items-center gap-1.5 rounded-lg bg-[#f59e0b] text-slate-950 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#d97706]">
               <i class="bi bi-pencil-square"></i> Edit PDF
             </a>
           </div>
@@ -354,10 +366,10 @@ window.SITE_CONFIG = {
               <strong class="text-slate-800">${BRAND.fullName}</strong> (${BRAND.domain}) — ${BRAND.footerNote}
             </div>
             <div class="flex items-center gap-4 font-semibold">
-              <a href="/index.html" class="hover:text-[#e5322d]">Home</a>
-              <a href="/tools/edit-pdf.html" class="hover:text-[#e5322d]">Edit PDF</a>
-              <a href="/tools/pdf-form-maker.html" class="hover:text-[#e5322d]">Form Maker</a>
-              <a href="/tools/protect-pdf.html" class="hover:text-[#e5322d]">Protect PDF</a>
+              <a href="/index.html" class="hover:text-[#f59e0b]">Home</a>
+              <a href="/tools/edit-pdf.html" class="hover:text-[#f59e0b]">Edit PDF</a>
+              <a href="/tools/pdf-form-maker.html" class="hover:text-[#f59e0b]">Form Maker</a>
+              <a href="/tools/protect-pdf.html" class="hover:text-[#f59e0b]">Protect PDF</a>
             </div>
           </div>
         </footer>

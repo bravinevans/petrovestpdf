@@ -29,7 +29,7 @@ window.SITE_CONFIG = {
       badge: "Visual Editor",
       icon: "bi-pencil-square",
       color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
-      description: "Add text, whiteout existing content, draw signatures, insert images, and highlight directly on your PDF pages.",
+      description: "Edit existing PDF text directly, add new text, borderless whiteout, redaction, shapes, stamps, and signatures.",
       url: "/tools/edit-pdf.html",
       accept: ".pdf"
     },
@@ -89,7 +89,6 @@ window.SITE_CONFIG = {
       accept: ".pdf"
     },
     {
-{
       key: "rename-pdf",
       title: "Rename PDF",
       category: "organize",
@@ -107,7 +106,7 @@ window.SITE_CONFIG = {
       badge: "Organize",
       icon: "bi-file-earmark-x",
       color: "bg-cyan-500/10 text-[#22d3ee] border-cyan-500/25",
-      description: "Click unwanted pages in the visual grid to remove them and save a clean PDF.",
+      description: "Click unwanted pages or type ranges (e.g. 1, 3, 5-10) to remove them and save a clean PDF.",
       url: "/tools/delete-pages.html",
       accept: ".pdf"
     },
@@ -321,10 +320,10 @@ window.SITE_CONFIG = {
         .filter(Boolean);
 
       headerEl.innerHTML = `
-        <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <header class="sticky top-0 z-50 border-b border-slate-200 bg-white">
           <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <a href="/index.html" class="inline-flex items-center gap-2.5 text-decoration-none">
-              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f59e0b] text-slate-950 text-white shadow-sm">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f59e0b] text-slate-950">
                 <i class="bi bi-file-earmark-pdf-fill text-lg"></i>
               </span>
               <span class="flex flex-col leading-none">
@@ -340,16 +339,16 @@ window.SITE_CONFIG = {
                 .map(
                   (t) => `
                 <a href="${t.url}" class="rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wide transition ${
-                  activeKey === t.key ? "bg-amber-500/15 text-[#f59e0b]" : "text-slate-700 hover:bg-amber-500/15 hover:text-[#f59e0b]"
+                  activeKey === t.key ? "bg-amber-500/15 text-[#f59e0b]" : "text-slate-700 hover:text-[#22d3ee]"
                 }">${t.title}</a>`
                 )
                 .join("")}
-              <a href="/index.html#tools" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-700 transition hover:border-cyan-500/50 hover:bg-cyan-950/40 hover:text-[#f59e0b]">
+              <a href="/index.html#tools" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-700 transition hover:text-[#22d3ee]">
                 <i class="bi bi-grid-3x3-gap-fill"></i> All Tools (${TOOLS.length})
               </a>
             </nav>
 
-            <a href="/tools/edit-pdf.html" class="inline-flex items-center gap-1.5 rounded-lg bg-[#f59e0b] text-slate-950 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#d97706]">
+            <a href="/tools/edit-pdf.html" class="inline-flex items-center gap-1.5 rounded-lg bg-[#f59e0b] px-3.5 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-[#d97706]">
               <i class="bi bi-pencil-square"></i> Edit PDF
             </a>
           </div>
@@ -366,10 +365,10 @@ window.SITE_CONFIG = {
               <strong class="text-slate-800">${BRAND.fullName}</strong> (${BRAND.domain}) — ${BRAND.footerNote}
             </div>
             <div class="flex items-center gap-4 font-semibold">
-              <a href="/index.html" class="hover:text-[#f59e0b]">Home</a>
-              <a href="/tools/edit-pdf.html" class="hover:text-[#f59e0b]">Edit PDF</a>
-              <a href="/tools/pdf-form-maker.html" class="hover:text-[#f59e0b]">Form Maker</a>
-              <a href="/tools/protect-pdf.html" class="hover:text-[#f59e0b]">Protect PDF</a>
+              <a href="/index.html" class="hover:text-[#22d3ee]">Home</a>
+              <a href="/tools/edit-pdf.html" class="hover:text-[#22d3ee]">Edit PDF</a>
+              <a href="/tools/pdf-form-maker.html" class="hover:text-[#22d3ee]">Form Maker</a>
+              <a href="/tools/rename-pdf.html" class="hover:text-[#22d3ee]">Rename PDF</a>
             </div>
           </div>
         </footer>

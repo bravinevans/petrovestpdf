@@ -9,10 +9,10 @@ All-in-one visual PDF editor, interactive PDF form maker, document converter, an
 ```mermaid
 flowchart LR
     User([User Browser]) -->|Zero-Latency Client Engine| Static[Static Edge Frontend<br/>petrovest.top]
-    
+
     subgraph Browser [100% Client-Side Execution]
-        Static --> PDFJS[pdf.js + pdf-lib<br/>Edit, Forms, Merge, Split, Compress]
-        Static --> ClientConv[jsPDF / SheetJS / Mammoth<br/>Images, HTML, Text & Fallback]
+        Static --> PDFJS[pdf.js + pdf-lib<br/>Edit Text, Forms, Merge, Split, Rename, Compress]
+        Static --> ClientConv[jsPDF / SheetJS / Mammoth / JSZip<br/>Images, HTML, Text & Batch ZIP]
     end
 
     User -->|Heavy Office & Crypto Jobs| Worker[FastAPI Docker Worker<br/>petrovestpdf-worker.onrender.com]
@@ -24,12 +24,11 @@ flowchart LR
         Sem --> QPDF[qpdf<br/>AES-256 Lock & Unlock]
     end
 
-    PDFJS --> Done[Unified Task Complete & Download Stage]
+    PDFJS --> Done[Task Complete Stage<br/>Custom Filename & Download]
     ClientConv --> Done
     LO --> Done
     P2D --> Done
     QPDF --> Done
-
 ```
 
 ## Split-Compute Architecture
@@ -37,25 +36,21 @@ flowchart LR
 Petrovest PDF splits workloads across two tiers so core PDF operations run instantaneously on the client with zero server overhead, while heavy Office and cryptographic jobs run on a dedicated containerized worker:
 
 1. **Static Edge Frontend (`petrovest.top`)**
-* Serves all 20 tool interfaces globally with zero cold start.
-* Executes client-side PDF rendering, visual canvas editing, interactive AcroForm building, page manipulation, image conversion, and compression locally in the browser using `pdf.js`, `pdf-lib`, `jsPDF`, `SheetJS`, `Mammoth`, and `html2pdf.js`.
-
-
+   * Serves all 21 tool interfaces globally with zero cold start.
+   * Executes client-side PDF rendering, inline existing-text editing, visual canvas annotations, interactive AcroForm building, page manipulation, batch renaming, image conversion, and compression locally in the browser using `pdf.js`, `pdf-lib`, `jsPDF`, `SheetJS`, `Mammoth`, `JSZip`, and `html2pdf.js`.
 2. **Conversion & Security Worker (`petrovestpdf-worker.onrender.com`)**
-* Stateless FastAPI container (`backend/`) equipped with **LibreOffice** (Writer, Calc, Impress), **`pdf2docx`**, **Ghostscript**, and **`qpdf`**.
-* Uses isolated per-job LibreOffice user profiles (`-env:UserInstallation`) and an async concurrency semaphore (`MAX_CONCURRENT_JOBS`) to prevent process lock collisions and memory spikes.
-* Includes automatic client-side fallbacks across Office conversion tools.
-
-
+   * Stateless FastAPI container (`backend/`) equipped with **LibreOffice** (Writer, Calc, Impress), **`pdf2docx`**, **Ghostscript**, and **`qpdf`**.
+   * Uses isolated per-job LibreOffice user profiles (`-env:UserInstallation`) and an async concurrency semaphore (`MAX_CONCURRENT_JOBS`) to prevent process lock collisions and memory spikes.
+   * Includes automatic client-side fallbacks across Office conversion tools.
 
 ---
 
 ## Tool Suite (21 Tools)
 
 | Category | Tools | Execution Engine |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **Edit & Sign** | Edit PDF, PDF Form Maker, Add Page Numbers, Watermark PDF | Browser (`pdf.js` + `pdf-lib` AcroForm & canvas) |
-| **Organize PDF** | Merge PDF, Split PDF, Organize PDF, Rotate PDF, Delete PDF Pages | Browser (`pdf.js` + `pdf-lib`) |
+| **Organize PDF** | Merge PDF, Split PDF, Organize PDF, Rotate PDF, Rename PDF, Delete PDF Pages | Browser (`pdf.js` + `pdf-lib` + `JSZip`) |
 | **Optimize** | Compress PDF | Browser (`pdf-lib` object/stream optimization) |
 | **Convert** | PowerPoint to PDF, Excel to PDF, Word to PDF, PDF to Word, JPG/PNG to PDF, PDF to JPG, HTML to PDF, PDF to Text | LibreOffice / `pdf2docx` Worker + Browser Fallback |
 | **Security** | Protect PDF (AES-256 + permissions), Unlock PDF | `qpdf` Worker |
@@ -74,19 +69,19 @@ petrovestpdf/
 ├── assets/
 │   ├── Screenshot.png          # UI preview screenshot
 │   ├── css/
-│   │   └── app.css             # Shared design system & studio workspace layout
+│   │   └── app.css             # Shared design system & sticky studio layout
 │   └── js/
 │       ├── site-config.js      # Centralized brand, API URL, nav chrome & SEO injection
-│       └── pdf-engine.js       # Shared pdf.js renderer, download stage & worker client
-├── tools/                      # 20 standalone visual tool workspaces
+│       └── pdf-engine.js       # Shared pdf.js renderer, custom-name download stage & worker client
+├── tools/                      # 21 standalone visual tool workspaces
 │   ├── edit-pdf.html
 │   ├── pdf-form-maker.html
 │   ├── merge-pdf.html
 │   ├── split-pdf.html
 │   ├── organize-pdf.html
 │   ├── rotate-pdf.html
-│   ├── delete-pages.html
 │   ├── rename-pdf.html
+│   ├── delete-pages.html
 │   ├── page-numbers.html
 │   ├── watermark-pdf.html
 │   ├── compress-pdf.html
@@ -104,7 +99,6 @@ petrovestpdf/
     ├── Dockerfile
     ├── requirements.txt
     └── main.py
-
 ```
 
 ---
@@ -112,13 +106,11 @@ petrovestpdf/
 ## Deployment Setup
 
 ### 1. Backend Worker (Render Web Service)
-
 * **Root Directory:** `backend`
 * **Runtime:** `Docker`
 * **Health Check Endpoint:** `GET /health` (keep warm via a 14-minute external ping on `cron-job.org`)
 
 ### 2. Frontend (Render Static Site)
-
 * **Root Directory:** *(blank / repo root)*
 * **Build Command:** *(blank)*
 * **Publish Directory:** `.`
@@ -128,8 +120,8 @@ petrovestpdf/
 
 ## Rebranding Guide
 
-All brand titles, navigation headers, footers, canonical URLs, and JSON-LD metadata are centralized in **`assets/js/site-config.js`**. To rebrand the entire 20-tool suite:
+All brand titles, navigation headers, footers, canonical URLs, and JSON-LD metadata are centralized in **`assets/js/site-config.js`**. To rebrand the entire 21-tool suite:
 
 1. Update `BRAND` (`name`, `accent`, `fullName`, `domain`) in `assets/js/site-config.js`.
 2. Update the domain URLs in `robots.txt`, `sitemap.xml`, and `llms.txt`.
-3. Attach the new custom domain in your deployment site.
+3. Attach the new custom domain in Render Static Site settings.

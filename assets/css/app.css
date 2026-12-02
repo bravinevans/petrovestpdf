@@ -231,3 +231,21 @@ body {
     border-top: 1px solid var(--border);
   }
 }
+
+
+/* Sticky Viewport Sidebar so Apply/Download stays visible without scrolling */
+@media (min-width: 1024px) {
+  .studio-layout {
+    align-items: stretch;
+    min-height: calc(100vh - 4rem);
+  }
+  .studio-sidebar {
+    position: sticky;
+    top: 4rem;
+    height: calc(100vh - 4rem);
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+}

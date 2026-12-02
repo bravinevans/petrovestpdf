@@ -125,3 +125,9 @@ All brand titles, navigation headers, footers, canonical URLs, and JSON-LD metad
 1. Update `BRAND` (`name`, `accent`, `fullName`, `domain`) in `assets/js/site-config.js`.
 2. Update the domain URLs in `robots.txt`, `sitemap.xml`, and `llms.txt`.
 3. Attach the new custom domain in Render Static Site settings.
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

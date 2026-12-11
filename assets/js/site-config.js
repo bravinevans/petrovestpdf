@@ -358,17 +358,42 @@ window.SITE_CONFIG = {
 
     const footerEl = document.getElementById("app-footer");
     if (footerEl) {
+      const byCat = (cat) => TOOLS.filter((t) => t.category === cat)
+        .map((t) => `<li><a href="${t.url}" class="hover:text-[#22d3ee]">${t.title}</a></li>`)
+        .join("");
+
       footerEl.innerHTML = `
-        <footer class="mt-auto border-t border-slate-200 bg-white py-8 text-xs text-slate-500">
-          <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-            <div>
-              <strong class="text-slate-800">${BRAND.fullName}</strong> (${BRAND.domain}) — ${BRAND.footerNote}
+        <footer class="mt-auto border-t border-slate-200 bg-white py-10 text-xs text-slate-500">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid gap-6 pb-8 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <p class="font-extrabold uppercase tracking-wider text-slate-800">Edit &amp; Sign</p>
+                <ul class="mt-2.5 space-y-1.5 font-semibold">${byCat("edit")}</ul>
+              </div>
+              <div>
+                <p class="font-extrabold uppercase tracking-wider text-slate-800">Organize PDF</p>
+                <ul class="mt-2.5 space-y-1.5 font-semibold">${byCat("organize")}</ul>
+              </div>
+              <div>
+                <p class="font-extrabold uppercase tracking-wider text-slate-800">Convert to PDF</p>
+                <ul class="mt-2.5 space-y-1.5 font-semibold">${TOOLS.filter((t) => t.category === "convert" && t.url.includes("-to-pdf")).map((t) => `<li><a href="${t.url}" class="hover:text-[#22d3ee]">${t.title}</a></li>`).join("")}</ul>
+              </div>
+              <div>
+                <p class="font-extrabold uppercase tracking-wider text-slate-800">Convert from PDF</p>
+                <ul class="mt-2.5 space-y-1.5 font-semibold">${TOOLS.filter((t) => t.category === "convert" && !t.url.includes("-to-pdf")).map((t) => `<li><a href="${t.url}" class="hover:text-[#22d3ee]">${t.title}</a></li>`).join("")}</ul>
+              </div>
+              <div>
+                <p class="font-extrabold uppercase tracking-wider text-slate-800">Optimize &amp; Security</p>
+                <ul class="mt-2.5 space-y-1.5 font-semibold">${byCat("optimize")}${byCat("security")}</ul>
+              </div>
             </div>
-            <div class="flex items-center gap-4 font-semibold">
-              <a href="/index.html" class="hover:text-[#22d3ee]">Home</a>
-              <a href="/tools/edit-pdf.html" class="hover:text-[#22d3ee]">Edit PDF</a>
-              <a href="/tools/pdf-form-maker.html" class="hover:text-[#22d3ee]">Form Maker</a>
-              <a href="/tools/rename-pdf.html" class="hover:text-[#22d3ee]">Rename PDF</a>
+            <div class="flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 sm:flex-row">
+              <div><strong class="text-slate-800">${BRAND.fullName}</strong> (${BRAND.domain}) — ${BRAND.footerNote}</div>
+              <div class="flex items-center gap-4 font-semibold">
+                <a href="/index.html" class="hover:text-[#22d3ee]">Home</a>
+                <a href="/sitemap.xml" class="hover:text-[#22d3ee]">Sitemap</a>
+                <a href="/llms.txt" class="hover:text-[#22d3ee]">LLMs.txt</a>
+              </div>
             </div>
           </div>
         </footer>
